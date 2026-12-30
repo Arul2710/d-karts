@@ -45,6 +45,7 @@ app.use(cookieParser());
 app.use('/uploads', express.static(path.join(__dirname, 'uploads'), { dotfiles: 'deny', index: false, maxAge: '7d', immutable: true }));
 app.use(morgan(env.nodeEnv === 'development' ? 'dev' : 'combined'));
 
+app.get('/', (req, res) => res.json({ success: true, message: 'DKS Gifts API', health: '/api/health' }));
 app.get('/api/health', (req, res) => res.json({ success: true, message: 'DKS Gifts API running' }));
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);

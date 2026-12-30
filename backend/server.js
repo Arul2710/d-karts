@@ -35,7 +35,7 @@ const path = require('path');
 
 const app = express();
 app.disable('x-powered-by');
-app.set('trust proxy', env.nodeEnv === 'production' ? 1 : false);
+app.set('trust proxy', env.trustProxy);
 app.use(helmet({ crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' } }));
 app.use(cors({ origin: env.clientUrls, credentials: true, methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'], allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'] }));
 app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 600, standardHeaders: 'draft-8', legacyHeaders: false, message: { success: false, message: 'Too many requests. Please try again later.' } }));

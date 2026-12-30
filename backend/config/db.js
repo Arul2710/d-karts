@@ -27,7 +27,9 @@ function useAtlasSrvUri(uri) {
 
 async function connectDB() {
   if (!env.mongoUri) {
-    console.warn('MONGODB_URI not set; starting API without DB connection.');
+    const msg = 'MONGODB_URI not set; cannot connect to database.';
+    if (env.nodeEnv === 'production') throw new Error(msg);
+    console.warn(`${msg} Starting API without DB connection.`);
     return;
   }
 

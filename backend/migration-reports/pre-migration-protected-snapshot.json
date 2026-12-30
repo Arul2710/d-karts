@@ -1,0 +1,19 @@
+{
+  "users": [
+    "6b35130427f40859c7952485"
+  ],
+  "carts": [
+    "6b35130427f40859c7952486"
+  ],
+  "wishlists": [
+    "6b35130427f40859c7952487"
+  ],
+  "orders": [],
+  "payments": [],
+  "notifications": [],
+  "addresses": [],
+  "backgroundjobs": [],
+  "bulkorders": [],
+  "couponredemptions": [],
+  "inventorytransactions": []
+}

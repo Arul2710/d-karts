@@ -1,0 +1,1061 @@
+{
+  "script": "backend/scripts/migrate-database.js",
+  "mode": "confirm",
+  "startedAt": "2026-12-30T14:50:55.175Z",
+  "sourceDb": "test",
+  "destinationDb": "dkarts",
+  "collections": [
+    "products",
+    "categories",
+    "banners",
+    "deliverypricings",
+    "coupons",
+    "storesettings",
+    "audits",
+    "freeshippingpolicies",
+    "galleryitems",
+    "marketingcampaigns",
+    "newslettersubscribers",
+    "occasionreminders",
+    "returnrequests",
+    "reviews"
+  ],
+  "protectedCollections": [
+    "users",
+    "carts",
+    "wishlists",
+    "orders",
+    "payments",
+    "notifications",
+    "addresses",
+    "backgroundjobs",
+    "bulkorders",
+    "couponredemptions",
+    "inventorytransactions"
+  ],
+  "precheck": {
+    "totalDuplicateIds": 0,
+    "totalIndexConflicts": 0,
+    "totalUniqueConflicts": 0,
+    "blockingConflicts": false
+  },
+  "plan": [
+    {
+      "collection": "products",
+      "sourceCount": 48,
+      "destinationCountBefore": 0,
+      "duplicateIdCount": 0,
+      "indexConflicts": 0,
+      "uniqueConflicts": 0,
+      "plannedAction": "insert missing docs by _id"
+    },
+    {
+      "collection": "categories",
+      "sourceCount": 53,
+      "destinationCountBefore": 0,
+      "duplicateIdCount": 0,
+      "indexConflicts": 0,
+      "uniqueConflicts": 0,
+      "plannedAction": "insert missing docs by _id"
+    },
+    {
+      "collection": "banners",
+      "sourceCount": 1,
+      "destinationCountBefore": 0,
+      "duplicateIdCount": 0,
+      "indexConflicts": 0,
+      "uniqueConflicts": 0,
+      "plannedAction": "insert missing docs by _id"
+    },
+    {
+      "collection": "deliverypricings",
+      "sourceCount": 36,
+      "destinationCountBefore": 0,
+      "duplicateIdCount": 0,
+      "indexConflicts": 0,
+      "uniqueConflicts": 0,
+      "plannedAction": "insert missing docs by _id"
+    },
+    {
+      "collection": "coupons",
+      "sourceCount": 2,
+      "destinationCountBefore": 0,
+      "duplicateIdCount": 0,
+      "indexConflicts": 0,
+      "uniqueConflicts": 0,
+      "plannedAction": "insert missing docs by _id"
+    },
+    {
+      "collection": "storesettings",
+      "sourceCount": 1,
+      "destinationCountBefore": 0,
+      "duplicateIdCount": 0,
+      "indexConflicts": 0,
+      "uniqueConflicts": 0,
+      "plannedAction": "insert missing docs by _id"
+    },
+    {
+      "collection": "audits",
+      "sourceCount": 0,
+      "destinationCountBefore": 0,
+      "duplicateIdCount": 0,
+      "indexConflicts": 0,
+      "uniqueConflicts": 0,
+      "plannedAction": "no-documents (indexes/report only)"
+    },
+    {
+      "collection": "freeshippingpolicies",
+      "sourceCount": 0,
+      "destinationCountBefore": 0,
+      "duplicateIdCount": 0,
+      "indexConflicts": 0,
+      "uniqueConflicts": 0,
+      "plannedAction": "no-documents (indexes/report only)"
+    },
+    {
+      "collection": "galleryitems",
+      "sourceCount": 0,
+      "destinationCountBefore": 0,
+      "duplicateIdCount": 0,
+      "indexConflicts": 0,
+      "uniqueConflicts": 0,
+      "plannedAction": "no-documents (indexes/report only)"
+    },
+    {
+      "collection": "marketingcampaigns",
+      "sourceCount": 0,
+      "destinationCountBefore": 0,
+      "duplicateIdCount": 0,
+      "indexConflicts": 0,
+      "uniqueConflicts": 0,
+      "plannedAction": "no-documents (indexes/report only)"
+    },
+    {
+      "collection": "newslettersubscribers",
+      "sourceCount": 0,
+      "destinationCountBefore": 0,
+      "duplicateIdCount": 0,
+      "indexConflicts": 0,
+      "uniqueConflicts": 0,
+      "plannedAction": "no-documents (indexes/report only)"
+    },
+    {
+      "collection": "occasionreminders",
+      "sourceCount": 0,
+      "destinationCountBefore": 0,
+      "duplicateIdCount": 0,
+      "indexConflicts": 0,
+      "uniqueConflicts": 0,
+      "plannedAction": "no-documents (indexes/report only)"
+    },
+    {
+      "collection": "returnrequests",
+      "sourceCount": 0,
+      "destinationCountBefore": 0,
+      "duplicateIdCount": 0,
+      "indexConflicts": 0,
+      "uniqueConflicts": 0,
+      "plannedAction": "no-documents (indexes/report only)"
+    },
+    {
+      "collection": "reviews",
+      "sourceCount": 0,
+      "destinationCountBefore": 0,
+      "duplicateIdCount": 0,
+      "indexConflicts": 0,
+      "uniqueConflicts": 0,
+      "plannedAction": "no-documents (indexes/report only)"
+    }
+  ],
+  "collectionReports": [
+    {
+      "collection": "products",
+      "sourceCount": 48,
+      "destinationCount": 0,
+      "sourceIdCount": 48,
+      "destinationIdCount": 0,
+      "duplicateIdCount": 0,
+      "duplicateIds": [],
+      "sourceIndexes": [
+        {
+          "name": "_id_",
+          "key": {
+            "_id": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "name_text",
+          "key": {
+            "_fts": "text",
+            "_ftsx": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "slug_1",
+          "key": {
+            "slug": 1
+          },
+          "unique": true,
+          "sparse": false
+        },
+        {
+          "name": "category_1",
+          "key": {
+            "category": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "sku_1",
+          "key": {
+            "sku": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "occasions_1",
+          "key": {
+            "occasions": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "isBestseller_1",
+          "key": {
+            "isBestseller": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "isFeatured_1",
+          "key": {
+            "isFeatured": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "isActive_1",
+          "key": {
+            "isActive": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "recipients_1",
+          "key": {
+            "recipients": 1
+          },
+          "unique": false,
+          "sparse": false
+        }
+      ],
+      "destinationIndexes": [
+        {
+          "name": "_id_",
+          "key": {
+            "_id": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "name_text",
+          "key": {
+            "_fts": "text",
+            "_ftsx": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "slug_1",
+          "key": {
+            "slug": 1
+          },
+          "unique": true,
+          "sparse": false
+        },
+        {
+          "name": "category_1",
+          "key": {
+            "category": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "sku_1",
+          "key": {
+            "sku": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "occasions_1",
+          "key": {
+            "occasions": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "recipients_1",
+          "key": {
+            "recipients": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "isBestseller_1",
+          "key": {
+            "isBestseller": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "isFeatured_1",
+          "key": {
+            "isFeatured": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "isActive_1",
+          "key": {
+            "isActive": 1
+          },
+          "unique": false,
+          "sparse": false
+        }
+      ],
+      "indexConflicts": [],
+      "uniqueConflicts": []
+    },
+    {
+      "collection": "categories",
+      "sourceCount": 53,
+      "destinationCount": 0,
+      "sourceIdCount": 53,
+      "destinationIdCount": 0,
+      "duplicateIdCount": 0,
+      "duplicateIds": [],
+      "sourceIndexes": [
+        {
+          "name": "_id_",
+          "key": {
+            "_id": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "slug_1",
+          "key": {
+            "slug": 1
+          },
+          "unique": true,
+          "sparse": false
+        },
+        {
+          "name": "type_1",
+          "key": {
+            "type": 1
+          },
+          "unique": false,
+          "sparse": false
+        }
+      ],
+      "destinationIndexes": [
+        {
+          "name": "_id_",
+          "key": {
+            "_id": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "slug_1",
+          "key": {
+            "slug": 1
+          },
+          "unique": true,
+          "sparse": false
+        },
+        {
+          "name": "type_1",
+          "key": {
+            "type": 1
+          },
+          "unique": false,
+          "sparse": false
+        }
+      ],
+      "indexConflicts": [],
+      "uniqueConflicts": []
+    },
+    {
+      "collection": "banners",
+      "sourceCount": 1,
+      "destinationCount": 0,
+      "sourceIdCount": 1,
+      "destinationIdCount": 0,
+      "duplicateIdCount": 0,
+      "duplicateIds": [],
+      "sourceIndexes": [
+        {
+          "name": "_id_",
+          "key": {
+            "_id": 1
+          },
+          "unique": false,
+          "sparse": false
+        }
+      ],
+      "destinationIndexes": [
+        {
+          "name": "_id_",
+          "key": {
+            "_id": 1
+          },
+          "unique": false,
+          "sparse": false
+        }
+      ],
+      "indexConflicts": [],
+      "uniqueConflicts": []
+    },
+    {
+      "collection": "deliverypricings",
+      "sourceCount": 36,
+      "destinationCount": 0,
+      "sourceIdCount": 36,
+      "destinationIdCount": 0,
+      "duplicateIdCount": 0,
+      "duplicateIds": [],
+      "sourceIndexes": [
+        {
+          "name": "_id_",
+          "key": {
+            "_id": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "state_1",
+          "key": {
+            "state": 1
+          },
+          "unique": true,
+          "sparse": false
+        }
+      ],
+      "destinationIndexes": [
+        {
+          "name": "_id_",
+          "key": {
+            "_id": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "state_1",
+          "key": {
+            "state": 1
+          },
+          "unique": true,
+          "sparse": false
+        }
+      ],
+      "indexConflicts": [],
+      "uniqueConflicts": []
+    },
+    {
+      "collection": "coupons",
+      "sourceCount": 2,
+      "destinationCount": 0,
+      "sourceIdCount": 2,
+      "destinationIdCount": 0,
+      "duplicateIdCount": 0,
+      "duplicateIds": [],
+      "sourceIndexes": [
+        {
+          "name": "_id_",
+          "key": {
+            "_id": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "code_1",
+          "key": {
+            "code": 1
+          },
+          "unique": true,
+          "sparse": false
+        }
+      ],
+      "destinationIndexes": [
+        {
+          "name": "_id_",
+          "key": {
+            "_id": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "code_1",
+          "key": {
+            "code": 1
+          },
+          "unique": true,
+          "sparse": false
+        }
+      ],
+      "indexConflicts": [],
+      "uniqueConflicts": []
+    },
+    {
+      "collection": "storesettings",
+      "sourceCount": 1,
+      "destinationCount": 0,
+      "sourceIdCount": 1,
+      "destinationIdCount": 0,
+      "duplicateIdCount": 0,
+      "duplicateIds": [],
+      "sourceIndexes": [
+        {
+          "name": "_id_",
+          "key": {
+            "_id": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "key_1",
+          "key": {
+            "key": 1
+          },
+          "unique": true,
+          "sparse": false
+        }
+      ],
+      "destinationIndexes": [
+        {
+          "name": "_id_",
+          "key": {
+            "_id": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "key_1",
+          "key": {
+            "key": 1
+          },
+          "unique": true,
+          "sparse": false
+        }
+      ],
+      "indexConflicts": [],
+      "uniqueConflicts": []
+    },
+    {
+      "collection": "audits",
+      "sourceCount": 0,
+      "destinationCount": 0,
+      "sourceIdCount": 0,
+      "destinationIdCount": 0,
+      "duplicateIdCount": 0,
+      "duplicateIds": [],
+      "sourceIndexes": [],
+      "destinationIndexes": [],
+      "indexConflicts": [],
+      "uniqueConflicts": []
+    },
+    {
+      "collection": "freeshippingpolicies",
+      "sourceCount": 0,
+      "destinationCount": 0,
+      "sourceIdCount": 0,
+      "destinationIdCount": 0,
+      "duplicateIdCount": 0,
+      "duplicateIds": [],
+      "sourceIndexes": [
+        {
+          "name": "_id_",
+          "key": {
+            "_id": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "key_1",
+          "key": {
+            "key": 1
+          },
+          "unique": true,
+          "sparse": false
+        }
+      ],
+      "destinationIndexes": [],
+      "indexConflicts": [],
+      "uniqueConflicts": []
+    },
+    {
+      "collection": "galleryitems",
+      "sourceCount": 0,
+      "destinationCount": 0,
+      "sourceIdCount": 0,
+      "destinationIdCount": 0,
+      "duplicateIdCount": 0,
+      "duplicateIds": [],
+      "sourceIndexes": [
+        {
+          "name": "_id_",
+          "key": {
+            "_id": 1
+          },
+          "unique": false,
+          "sparse": false
+        }
+      ],
+      "destinationIndexes": [
+        {
+          "name": "_id_",
+          "key": {
+            "_id": 1
+          },
+          "unique": false,
+          "sparse": false
+        }
+      ],
+      "indexConflicts": [],
+      "uniqueConflicts": []
+    },
+    {
+      "collection": "marketingcampaigns",
+      "sourceCount": 0,
+      "destinationCount": 0,
+      "sourceIdCount": 0,
+      "destinationIdCount": 0,
+      "duplicateIdCount": 0,
+      "duplicateIds": [],
+      "sourceIndexes": [
+        {
+          "name": "_id_",
+          "key": {
+            "_id": 1
+          },
+          "unique": false,
+          "sparse": false
+        }
+      ],
+      "destinationIndexes": [
+        {
+          "name": "_id_",
+          "key": {
+            "_id": 1
+          },
+          "unique": false,
+          "sparse": false
+        }
+      ],
+      "indexConflicts": [],
+      "uniqueConflicts": []
+    },
+    {
+      "collection": "newslettersubscribers",
+      "sourceCount": 0,
+      "destinationCount": 0,
+      "sourceIdCount": 0,
+      "destinationIdCount": 0,
+      "duplicateIdCount": 0,
+      "duplicateIds": [],
+      "sourceIndexes": [
+        {
+          "name": "_id_",
+          "key": {
+            "_id": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "email_1",
+          "key": {
+            "email": 1
+          },
+          "unique": true,
+          "sparse": false
+        }
+      ],
+      "destinationIndexes": [
+        {
+          "name": "_id_",
+          "key": {
+            "_id": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "email_1",
+          "key": {
+            "email": 1
+          },
+          "unique": true,
+          "sparse": false
+        }
+      ],
+      "indexConflicts": [],
+      "uniqueConflicts": []
+    },
+    {
+      "collection": "occasionreminders",
+      "sourceCount": 0,
+      "destinationCount": 0,
+      "sourceIdCount": 0,
+      "destinationIdCount": 0,
+      "duplicateIdCount": 0,
+      "duplicateIds": [],
+      "sourceIndexes": [
+        {
+          "name": "_id_",
+          "key": {
+            "_id": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "user_1",
+          "key": {
+            "user": 1
+          },
+          "unique": false,
+          "sparse": false
+        }
+      ],
+      "destinationIndexes": [
+        {
+          "name": "_id_",
+          "key": {
+            "_id": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "user_1",
+          "key": {
+            "user": 1
+          },
+          "unique": false,
+          "sparse": false
+        }
+      ],
+      "indexConflicts": [],
+      "uniqueConflicts": []
+    },
+    {
+      "collection": "returnrequests",
+      "sourceCount": 0,
+      "destinationCount": 0,
+      "sourceIdCount": 0,
+      "destinationIdCount": 0,
+      "duplicateIdCount": 0,
+      "duplicateIds": [],
+      "sourceIndexes": [
+        {
+          "name": "_id_",
+          "key": {
+            "_id": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "user_1",
+          "key": {
+            "user": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "order_1",
+          "key": {
+            "order": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "status_1",
+          "key": {
+            "status": 1
+          },
+          "unique": false,
+          "sparse": false
+        }
+      ],
+      "destinationIndexes": [
+        {
+          "name": "_id_",
+          "key": {
+            "_id": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "user_1",
+          "key": {
+            "user": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "order_1",
+          "key": {
+            "order": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "status_1",
+          "key": {
+            "status": 1
+          },
+          "unique": false,
+          "sparse": false
+        }
+      ],
+      "indexConflicts": [],
+      "uniqueConflicts": []
+    },
+    {
+      "collection": "reviews",
+      "sourceCount": 0,
+      "destinationCount": 0,
+      "sourceIdCount": 0,
+      "destinationIdCount": 0,
+      "duplicateIdCount": 0,
+      "duplicateIds": [],
+      "sourceIndexes": [
+        {
+          "name": "_id_",
+          "key": {
+            "_id": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "user_1",
+          "key": {
+            "user": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "product_1",
+          "key": {
+            "product": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "user_1_product_1",
+          "key": {
+            "user": 1,
+            "product": 1
+          },
+          "unique": true,
+          "sparse": false
+        }
+      ],
+      "destinationIndexes": [
+        {
+          "name": "_id_",
+          "key": {
+            "_id": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "user_1",
+          "key": {
+            "user": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "product_1",
+          "key": {
+            "product": 1
+          },
+          "unique": false,
+          "sparse": false
+        },
+        {
+          "name": "user_1_product_1",
+          "key": {
+            "user": 1,
+            "product": 1
+          },
+          "unique": true,
+          "sparse": false
+        }
+      ],
+      "indexConflicts": [],
+      "uniqueConflicts": []
+    }
+  ],
+  "migration": {
+    "results": [
+      {
+        "collection": "products",
+        "sourceCount": 48,
+        "destinationCountBefore": 0,
+        "insertedCount": 48,
+        "destinationCountAfter": 48,
+        "status": "migrated"
+      },
+      {
+        "collection": "categories",
+        "sourceCount": 53,
+        "destinationCountBefore": 0,
+        "insertedCount": 53,
+        "destinationCountAfter": 53,
+        "status": "migrated"
+      },
+      {
+        "collection": "banners",
+        "sourceCount": 1,
+        "destinationCountBefore": 0,
+        "insertedCount": 1,
+        "destinationCountAfter": 1,
+        "status": "migrated"
+      },
+      {
+        "collection": "deliverypricings",
+        "sourceCount": 36,
+        "destinationCountBefore": 0,
+        "insertedCount": 36,
+        "destinationCountAfter": 36,
+        "status": "migrated"
+      },
+      {
+        "collection": "coupons",
+        "sourceCount": 2,
+        "destinationCountBefore": 0,
+        "insertedCount": 2,
+        "destinationCountAfter": 2,
+        "status": "migrated"
+      },
+      {
+        "collection": "storesettings",
+        "sourceCount": 1,
+        "destinationCountBefore": 0,
+        "insertedCount": 1,
+        "destinationCountAfter": 1,
+        "status": "migrated"
+      },
+      {
+        "collection": "audits",
+        "sourceCount": 0,
+        "destinationCountBefore": 0,
+        "insertedCount": 0,
+        "destinationCountAfter": 0,
+        "status": "skipped-empty-source"
+      },
+      {
+        "collection": "freeshippingpolicies",
+        "sourceCount": 0,
+        "destinationCountBefore": 0,
+        "insertedCount": 0,
+        "destinationCountAfter": 0,
+        "status": "skipped-empty-source"
+      },
+      {
+        "collection": "galleryitems",
+        "sourceCount": 0,
+        "destinationCountBefore": 0,
+        "insertedCount": 0,
+        "destinationCountAfter": 0,
+        "status": "skipped-empty-source"
+      },
+      {
+        "collection": "marketingcampaigns",
+        "sourceCount": 0,
+        "destinationCountBefore": 0,
+        "insertedCount": 0,
+        "destinationCountAfter": 0,
+        "status": "skipped-empty-source"
+      },
+      {
+        "collection": "newslettersubscribers",
+        "sourceCount": 0,
+        "destinationCountBefore": 0,
+        "insertedCount": 0,
+        "destinationCountAfter": 0,
+        "status": "skipped-empty-source"
+      },
+      {
+        "collection": "occasionreminders",
+        "sourceCount": 0,
+        "destinationCountBefore": 0,
+        "insertedCount": 0,
+        "destinationCountAfter": 0,
+        "status": "skipped-empty-source"
+      },
+      {
+        "collection": "returnrequests",
+        "sourceCount": 0,
+        "destinationCountBefore": 0,
+        "insertedCount": 0,
+        "destinationCountAfter": 0,
+        "status": "skipped-empty-source"
+      },
+      {
+        "collection": "reviews",
+        "sourceCount": 0,
+        "destinationCountBefore": 0,
+        "insertedCount": 0,
+        "destinationCountAfter": 0,
+        "status": "skipped-empty-source"
+      }
+    ]
+  },
+  "completedAt": "2026-12-30T14:51:03.283Z",
+  "status": "migrated"
+}

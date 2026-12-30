@@ -9,7 +9,6 @@ import ProductCard from '../components/product/ProductCard';
 import RecipientCarousel from '../components/home/RecipientCarousel';
 import InstagramGallery from '../components/gallery/InstagramGallery';
 import { testimonials } from '../data/siteData';
-import { products as fallbackProducts } from '../data/products';
 import api from '../services/api';
 import homeHeroBg from '../images/hero_banner/hero1.png';
 import alternateHeroBg from '../images/hero_banner/hero2.png';
@@ -155,7 +154,7 @@ function ProductSection({ id, eyebrow, title, copy, items, link, className = '',
 
 export default function HomePage() {
   const [email, setEmail] = useState('');
-  const [homeProducts, setHomeProducts] = useState(fallbackProducts);
+  const [homeProducts, setHomeProducts] = useState([]);
   const productCats = [
     { name: 'Birthday Gifts', slug: 'birthday-gifts', image: birthdayCategoryImage },
     { name: 'Anniversary Gifts', slug: 'anniversary-gifts', image: anniversaryCategoryImage },
@@ -172,11 +171,9 @@ export default function HomePage() {
   const premium = homeProducts.filter((p) => p.price >= 2000).slice(0, 4);
   const subscribe = async (e) => { e.preventDefault(); try { await api.post('/engagement/newsletter/subscribe', { email }); toast.success('Subscribed successfully'); setEmail(''); } catch (err) { toast.error(err.response?.data?.message || 'Subscription failed'); } };
   useEffect(() => {
-    api.get('/products?limit=100').then(r => {
-      const items = r.data?.data?.items || [];
-      const merged = [...items, ...fallbackProducts.filter((fp) => !items.some((i) => (i.slug || i._id) === (fp.slug || fp.id)))];
-      setHomeProducts(merged.length ? merged : fallbackProducts);
-    }).catch(() => setHomeProducts(fallbackProducts));
+    api.get('/products?limit=100')
+      .then((r) => { setHomeProducts(r.data?.data?.items || []); })
+      .catch(() => { setHomeProducts([]); });
   }, []);
 
   return (

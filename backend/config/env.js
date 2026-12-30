@@ -1,5 +1,8 @@
+const path = require('path');
 const dotenv = require('dotenv');
-dotenv.config();
+
+// Load backend/.env for local/dev setups without overriding platform-provided env vars.
+dotenv.config({ path: path.resolve(__dirname, '..', '.env'), override: false });
 
 function parseTrustProxy(value, nodeEnv) {
   if (value === undefined || value === '') return nodeEnv === 'production' ? 1 : false;
@@ -33,9 +36,16 @@ const env = {
 };
 
 env.validate = () => {
-  if (env.nodeEnv !== 'production') return;
+  if (!env.mongoUri) throw new Error('MONGODB_URI is required');
+
+  if (env.nodeEnv !== 'production') {
+    if (env.nodeEnv !== 'development' && env.nodeEnv !== 'test') {
+      throw new Error('NODE_ENV must be "production", "development", or "test"');
+    }
+    return;
+  }
+
   const weakSecrets = ['dev_access_secret', 'dev_refresh_secret'];
-  if (!env.mongoUri) throw new Error('MONGODB_URI is required in production');
   if ([env.jwtAccessSecret, env.jwtRefreshSecret].some((secret) => !secret || secret.length < 32 || weakSecrets.includes(secret)) || env.jwtAccessSecret === env.jwtRefreshSecret) {
     throw new Error('JWT_ACCESS_SECRET and JWT_REFRESH_SECRET must be distinct, randomly generated values of at least 32 characters');
   }

@@ -27,16 +27,15 @@ function useAtlasSrvUri(uri) {
 
 async function connectDB() {
   if (!env.mongoUri) {
-    const msg = 'MONGODB_URI not set; cannot connect to database.';
-    if (env.nodeEnv === 'production') throw new Error(msg);
-    console.warn(`${msg} Starting API without DB connection.`);
-    return;
+    throw new Error('MONGODB_URI not set; cannot connect to database.');
   }
 
   const configuredUri = env.mongoUri.trim();
+  const dbName = configuredUri.split('/')[3]?.split('?')[0] || '';
   console.log('MongoDB URI configured:', Boolean(configuredUri));
-console.log('MongoDB URI protocol:', configuredUri.split('://')[0]);
-console.log('MongoDB URI contains database:', configuredUri.split('/')[3]?.split('?')[0] || 'Not detected');
+  console.log('MongoDB URI protocol:', configuredUri.split('://')[0]);
+  console.log('MongoDB URI contains database:', dbName || 'Not detected');
+  if (!dbName) console.warn('MongoDB URI is missing a database name. Example: ...mongodb.net/dks_gifts?...');
   const uri = useAtlasSrvUri(configuredUri);
   if (uri !== configuredUri) {
     console.warn(`Converted legacy Atlas seedlist to SRV URI: ${redactMongoUri(uri)}`);
@@ -68,9 +67,12 @@ console.log('MongoDB URI contains database:', configuredUri.split('/')[3]?.split
     }
     const tlsAlert = err?.cause?.code === 'ERR_SSL_TLSV1_ALERT_INTERNAL_ERROR' || /SSL alert number 80/i.test(err?.message || '');
     const reason = err?.reason?.type ? ` Topology: ${err.reason.type}.` : '';
+    const whitelistHint = /ReplicaSetNoPrimary|Could not connect to any servers/i.test(err?.message || '')
+      ? ' Atlas usually reports this when your current IP is not allowed in Network Access, the cluster is paused, or credentials are wrong.'
+      : '';
     const msg = tlsAlert
       ? `MongoDB TLS handshake failed.${reason} Check Atlas IP allowlist/cluster status and use the current mongodb+srv URI from Atlas.`
-      : `MongoDB connection failed: ${err.message}${reason} Verify the Atlas cluster is running, your current public IP is allowed under Network Access, and the database user/password are valid.`;
+      : `MongoDB connection failed: ${err.message}${reason}${whitelistHint} Verify the Atlas cluster is running, your current public IP is allowed under Network Access, and the database user/password are valid.`;
     err.message = msg;
     throw err;
   }

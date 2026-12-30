@@ -1,4 +1,4 @@
-const http = require('http');
+﻿const http = require('http');
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -7,6 +7,7 @@ const cookieParser = require('cookie-parser');
 const rateLimit = require('express-rate-limit');
 const { Server } = require('socket.io');
 const jwt = require('jsonwebtoken');
+const mongoose = require('mongoose');
 const env = require('./config/env');
 const connectDB = require('./config/db');
 const User = require('./models/User');
@@ -45,8 +46,44 @@ app.use(cookieParser());
 app.use('/uploads', express.static(path.join(__dirname, 'uploads'), { dotfiles: 'deny', index: false, maxAge: '7d', immutable: true }));
 app.use(morgan(env.nodeEnv === 'development' ? 'dev' : 'combined'));
 
+let dbReady = false;
+let dbInitError = null;
+let initPromise = null;
+let runtimeInitialized = false;
+let httpServer = null;
+let ioInstance = null;
+
+function dbReadyState() {
+  return mongoose.connection.readyState;
+}
+
+function isPublicReadinessPath(req) {
+  const pathName = req.path || req.originalUrl || '';
+  return req.method === 'GET' && (pathName === '/' || pathName === '/api/health');
+}
+
+app.use((req, res, next) => {
+  if (isPublicReadinessPath(req)) return next();
+  if (dbReady && dbReadyState() === 1) return next();
+  const status = dbInitError ? 503 : 503;
+  return res.status(status).json({
+    success: false,
+    message: dbInitError
+      ? 'Service temporarily unavailable: database connection failed.'
+      : 'Service temporarily unavailable: database is not ready.',
+  });
+});
+
 app.get('/', (req, res) => res.json({ success: true, message: 'DKS Gifts API', health: '/api/health' }));
-app.get('/api/health', (req, res) => res.json({ success: true, message: 'DKS Gifts API running' }));
+app.get('/api/health', (req, res) => {
+  const readyState = dbReadyState();
+  const ready = dbReady && readyState === 1;
+  res.status(ready ? 200 : 503).json({
+    success: ready,
+    message: ready ? 'DKS Gifts API running' : 'DKS Gifts API starting or database unavailable',
+    db: { connected: ready, readyState },
+  });
+});
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/categories', categoryRoutes);
@@ -76,11 +113,7 @@ function parseCookies(cookieHeader = '') {
   }).filter(Boolean));
 }
 
-async function start() {
-  env.validate();
-  await connectDB();
-  startJobWorker();
-  const server = http.createServer(app);
+function createSocketServer(server) {
   const io = new Server(server, { cors: { origin: env.clientUrls, credentials: true, methods: ['GET', 'POST'] } });
   io.use(async (socket, next) => {
     try {
@@ -101,11 +134,60 @@ async function start() {
   });
   socketUtil.init(io);
   app.set('io', io);
-  server.listen(env.port, () => console.log(`API listening on port ${env.port}`));
+  return io;
 }
 
+function initRuntime() {
+  if (runtimeInitialized) return;
+  startJobWorker();
+  runtimeInitialized = true;
+}
+
+async function initApp() {
+  if (initPromise) return initPromise;
+  initPromise = (async () => {
+    env.validate();
+    console.log(`[startup] initializing backend (nodeEnv=${env.nodeEnv}, port=${env.port}, dbReadyState=${dbReadyState()})`);
+    await connectDB();
+    dbReady = true;
+    dbInitError = null;
+    initRuntime();
+    console.log(`[startup] backend initialization complete (dbReadyState=${dbReadyState()})`);
+    return app;
+  })().catch((err) => {
+    dbInitError = err;
+    dbReady = false;
+    console.error('[startup] backend initialization failed:', err?.message || err);
+    throw err;
+  });
+  return initPromise;
+}
+
+function listen() {
+  if (httpServer) return httpServer;
+  httpServer = http.createServer(app);
+  ioInstance = createSocketServer(httpServer);
+  httpServer.listen(env.port, () => console.log(`API listening on port ${env.port}`));
+  return httpServer;
+}
+
+// Hostinger/Passenger-style loaders require this file as a module (require.main !== module).
+// Start DB/runtime initialization in that mode too, but never open an HTTP listener here.
+const bootPromise = initApp();
+bootPromise.catch(() => {
+  // Error already logged; keep process alive so the platform receives 503 readiness responses
+  // instead of crashing into opaque startup failures.
+});
+
 if (require.main === module) {
-  start().catch((err) => { console.error('Failed to start server', err); process.exit(1); });
+  bootPromise
+    .then(() => listen())
+    .catch((err) => {
+      console.error('Failed to start server', err?.message || err);
+      process.exit(1);
+    });
 }
 
 module.exports = app;
+module.exports.initApp = initApp;
+module.exports.bootPromise = bootPromise;

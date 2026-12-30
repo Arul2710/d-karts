@@ -1,8 +1,33 @@
 const mongoose = require('mongoose');
 const env = require('./env');
 
+let listenersAttached = false;
+
 function redactMongoUri(uri = '') {
   return uri.replace(/\/\/([^:@/]+):([^@/]+)@/, '//$1:***@');
+}
+
+function safeMongoError(err) {
+  if (!err) return 'Unknown MongoDB error';
+  const parts = [err.message || String(err)];
+  if (err.code) parts.push(`code=${err.code}`);
+  if (err.name && err.name !== 'Error') parts.push(`name=${err.name}`);
+  return parts.join(' | ');
+}
+
+function attachConnectionListeners() {
+  if (listenersAttached) return;
+  listenersAttached = true;
+  const conn = mongoose.connection;
+  conn.on('connected', () => {
+    console.log(`[mongo] connected (readyState=${conn.readyState})`);
+  });
+  conn.on('disconnected', () => {
+    console.warn(`[mongo] disconnected (readyState=${conn.readyState})`);
+  });
+  conn.on('error', (err) => {
+    console.error(`[mongo] error (readyState=${conn.readyState}): ${safeMongoError(err)}`);
+  });
 }
 
 function useAtlasSrvUri(uri) {
@@ -26,6 +51,12 @@ function useAtlasSrvUri(uri) {
 }
 
 async function connectDB() {
+  attachConnectionListeners();
+  if (mongoose.connection.readyState === 1) {
+    console.log(`[mongo] already connected (readyState=${mongoose.connection.readyState})`);
+    return mongoose.connection;
+  }
+
   if (!env.mongoUri) {
     throw new Error('MONGODB_URI not set; cannot connect to database.');
   }
@@ -33,8 +64,9 @@ async function connectDB() {
   const configuredUri = env.mongoUri.trim();
   const dbName = configuredUri.split('/')[3]?.split('?')[0] || '';
   console.log('MongoDB URI configured:', Boolean(configuredUri));
-  console.log('MongoDB URI protocol:', configuredUri.split('://')[0]);
-  console.log('MongoDB URI contains database:', dbName || 'Not detected');
+  console.log('MongoDB URI protocol:', configuredUri.split('://')[0] || 'unknown');
+  console.log('MongoDB URI contains database:', dbName ? 'yes' : 'no');
+  console.log(`[mongo] connecting (readyState=${mongoose.connection.readyState})`);
   if (!dbName) console.warn('MongoDB URI is missing a database name. Example: ...mongodb.net/dks_gifts?...');
   const uri = useAtlasSrvUri(configuredUri);
   if (uri !== configuredUri) {
@@ -47,8 +79,10 @@ async function connectDB() {
       connectTimeoutMS: 15000,
       family: 4,
     });
-    console.log('MongoDB connected');
+    console.log(`[mongo] initial connection established (readyState=${mongoose.connection.readyState})`);
+    return mongoose.connection;
   } catch (err) {
+    console.error(`[mongo] initial connection failed (readyState=${mongoose.connection.readyState}): ${safeMongoError(err)}`);
     // Some DNS resolvers block SRV lookups. In that case, retry the original
     // Atlas seedlist, whose node names are already present in the configured URI.
     if (uri !== configuredUri && err?.code === 'ECONNREFUSED' && err?.syscall === 'querySrv') {
@@ -59,9 +93,10 @@ async function connectDB() {
           connectTimeoutMS: 15000,
           family: 4,
         });
-        console.log('MongoDB connected using the configured seedlist URI');
-        return;
+        console.log(`[mongo] initial connection established using configured seedlist URI (readyState=${mongoose.connection.readyState})`);
+        return mongoose.connection;
       } catch (fallbackError) {
+        console.error(`[mongo] fallback seedlist connection failed (readyState=${mongoose.connection.readyState}): ${safeMongoError(fallbackError)}`);
         err = fallbackError;
       }
     }

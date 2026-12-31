@@ -13,7 +13,7 @@ function errorHandler(err, req, res, next) {
   } else if (err.name === 'ValidationError' || err.name === 'CastError') {
     status = 400;
     message = 'Invalid request data';
-  } else if (status >= 500) {
+  } else if (!(err instanceof ApiError) && status >= 500) {
     message = 'Internal server error';
   }
   if (process.env.NODE_ENV !== 'test') console.error(err);

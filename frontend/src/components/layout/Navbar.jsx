@@ -10,6 +10,8 @@ import { handleImgError } from '../../utils/image';
 
 const navClass = ({ isActive }) => cn('text-sm font-medium transition hover:text-accent', isActive ? 'text-accent' : 'text-ink');
 
+const EMPTY_ITEMS = [];
+
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -21,7 +23,7 @@ export default function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useSelector((s) => s.auth);
-  const cartItems = useSelector((s) => s.cart.cart?.items || []);
+  const cartItems = useSelector((s) => s.cart.cart?.items || EMPTY_ITEMS);
   const wishlistItems = useSelector((s) => s.wishlist.items || []);
   const cartCount = cartItems.reduce((sum, i) => sum + (i.quantity || 0), 0);
   const wishlistCount = wishlistItems.length;

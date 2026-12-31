@@ -9,12 +9,14 @@ import { addWishlist, removeWishlist } from '../../store/slices/wishlistSlice';
 import { handleImgError, cloudinaryUrl, cloudinarySrcSet } from '../../utils/image';
 import { requireLogin } from '../../utils/authGuard';
 
+const EMPTY_ITEMS = [];
+
 export default function ProductCard({ product, variant = 'default' }) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { user } = useSelector((s) => s.auth);
   const wishlistItems = useSelector((s) => s.wishlist.items);
-  const cartItems = useSelector((s) => s.cart.cart?.items || []);
+  const cartItems = useSelector((s) => s.cart.cart?.items || EMPTY_ITEMS);
   const productId = product._id || product.id;
   const cartItem = cartItems.find((i) => (i.product?._id || i.product?.id) === productId && !i.color && !i.giftWrap && !i.greetingCard && !i.message && !Object.keys(i.personalization || {}).length);
   const qty = Number(cartItem?.quantity || 0);

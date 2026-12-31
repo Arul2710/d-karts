@@ -15,6 +15,7 @@ import { handleImgError, cloudinaryUrl, cloudinarySrcSet } from '../utils/image'
 import { requireLogin } from '../utils/authGuard';
 
 
+const EMPTY_CART_ITEMS = [];
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
   visible: (i = 0) => ({ opacity: 1, y: 0, transition: { duration: 0.55, delay: i * 0.08, ease: [0.22, 1, 0.36, 1] } }),
@@ -34,7 +35,7 @@ export default function ProductDetailsPage() {
   const dispatch = useDispatch();
   const { user } = useSelector((s) => s.auth);
   const wishlistItems = useSelector((s) => s.wishlist.items);
-  const cartItems = useSelector((s) => s.cart.cart?.items || []);
+  const cartItems = useSelector((s) => s.cart.cart?.items || EMPTY_CART_ITEMS);
   const [product, setProduct] = useState(null);
   const [related, setRelated] = useState([]);
   const [loading, setLoading] = useState(true);

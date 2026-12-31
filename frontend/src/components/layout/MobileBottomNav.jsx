@@ -5,8 +5,10 @@ import { cn } from '../../utils/cn';
 
 const itemClass = ({ isActive }) => cn('flex flex-1 flex-col items-center justify-center gap-1 py-2 text-[11px] font-medium transition', isActive ? 'text-accent' : 'text-muted');
 
+const EMPTY_ITEMS = [];
+
 export default function MobileBottomNav() {
-  const cartItems = useSelector((s) => s.cart.cart?.items || []);
+  const cartItems = useSelector((s) => s.cart.cart?.items || EMPTY_ITEMS);
   const wishlistItems = useSelector((s) => s.wishlist.items || []);
   const cartCount = cartItems.reduce((sum, i) => sum + (i.quantity || 0), 0);
   const wishlistCount = wishlistItems.length;

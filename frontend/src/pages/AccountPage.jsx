@@ -26,12 +26,14 @@ function StatusBadge({ status }) {
 }
 function Empty({ text, action }) { return <div className="rounded-2xl border border-line bg-surface/60 px-6 py-10 text-center"><p className="text-sm text-muted">{text}</p>{action}</div>; }
 
+const EMPTY_CART_ITEMS = [];
+
 export default function AccountPage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { user } = useSelector((s) => s.auth);
   const { items: wishlist } = useSelector((s) => s.wishlist);
-  const cartItems = useSelector((s) => s.cart.cart?.items || []);
+  const cartItems = useSelector((s) => s.cart.cart?.items || EMPTY_CART_ITEMS);
   const [params] = useSearchParams();
   const [tab, setTab] = useState(params.get('tab') || 'overview');
   const [addresses, setAddresses] = useState([]);

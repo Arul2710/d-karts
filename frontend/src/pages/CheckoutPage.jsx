@@ -9,12 +9,11 @@ import { formatINR } from '../utils/format';
 import { handleImgError } from '../utils/image';
 
 const steps = [
-  { key: 'details', label: 'Details', icon: UserRound },
-  { key: 'address', label: 'Address', icon: MapPin },
+  { key: 'address', label: 'Delivery Address', icon: MapPin },
   { key: 'payment', label: 'Payment', icon: CreditCard },
 ];
 
-const emptyAddress = { fullName: '', phone: '', line1: '', area: '', city: '', state: '', pincode: '', country: 'India' };
+const emptyAddress = { fullName: '', phone: '', line1: '', line2: '', area: '', city: '', state: '', pincode: '', country: 'India' };
 
 function Required({ children }) {
   return <span className="mb-1.5 block text-sm font-medium text-ink">{children} <span className="text-red-500" aria-hidden="true">*</span></span>;
@@ -47,7 +46,7 @@ export default function CheckoutPage() {
   const [summary, setSummary] = useState({ totals: { subtotal: 0, discount: 0, shipping: 0, total: 0, couponCode: '' }, cart: { items: [] }, freeGift: null });
   const [coupon, setCoupon] = useState('');
   const [errors, setErrors] = useState({});
-  const [customer, setCustomer] = useState({ firstName: '', email: '', phone: '' });
+  const [email, setEmail] = useState('');
   const [address, setAddress] = useState(emptyAddress);
   const [states, setStates] = useState([]);
   const [deliveryError, setDeliveryError] = useState('');
@@ -83,8 +82,7 @@ export default function CheckoutPage() {
     setSummaryLoading(true);
     setSummaryError('');
     const name = (user.name || '').trim();
-    const [firstName = ''] = name.split(/\s+/);
-    setCustomer({ firstName: firstName || name, email: user.email || '', phone: user.phone || '' });
+    setEmail(user.email || '');
     setAddress((a) => ({ ...a, fullName: name || a.fullName, phone: user.phone || a.phone }));
     let selectedBuyNowItem = null;
     if (buyNowMode) {
@@ -127,45 +125,36 @@ export default function CheckoutPage() {
   }, [summary.cart?.items, summary.totals?.giftWrapFee]);
   const totals = { ...summary.totals, giftWrapFee };
 
-  const validateDetails = () => {
-    const e = {};
-    if (!customer.firstName.trim()) e.firstName = 'First name is required';
-    if (!customer.email.trim()) e.email = 'Email is required';
-    else if (!/^\S+@\S+\.\S+$/.test(customer.email)) e.email = 'Enter a valid email';
-    if (!customer.phone.trim()) e.phone = 'Contact number is required';
-    else if (!/^\d{10}$/.test(customer.phone.replace(/\D/g, ''))) e.phone = 'Enter a valid 10-digit number';
-    setErrors(e);
-    return Object.keys(e).length === 0;
-  };
-
   const validateAddress = () => {
     const e = {};
+    if (!address.fullName.trim()) e.fullName = 'Full name is required';
+    if (!email.trim()) e.email = 'Email is required';
+    else if (!/^\S+@\S+\.\S+$/.test(email)) e.email = 'Enter a valid email';
+    if (!address.phone.trim()) e.phone = 'Phone number is required';
+    else if (!/^\d{10}$/.test(address.phone.replace(/\D/g, ''))) e.phone = 'Enter a valid 10-digit number';
     if (!address.line1.trim()) e.line1 = 'Address is required';
     if (!address.area.trim()) e.area = 'Area is required';
     if (!address.city.trim()) e.city = 'City is required';
     if (!states.includes(address.state)) e.state = 'Select a state or Union Territory';
     if (!address.pincode.trim()) e.pincode = 'Pincode is required';
     else if (!/^\d{6}$/.test(address.pincode.trim())) e.pincode = 'Enter a valid 6-digit pincode';
-    if (!address.fullName.trim()) e.fullName = 'Full name is required';
-    if (!address.phone.trim()) e.phone = 'Phone is required';
-    else if (!/^\d{10}$/.test(address.phone.replace(/\D/g, ''))) e.phone = 'Enter a valid 10-digit number';
     if (deliveryError) e.state = deliveryError;
     setErrors(e);
     return Object.keys(e).length === 0;
   };
 
   const next = () => {
-    if (step === 0 && !validateDetails()) return;
-    if (step === 1 && !validateAddress()) return;
+    if (step === 0 && !validateAddress()) return;
     setErrors({});
-    setStep((s) => Math.min(2, s + 1));
+    setStep((s) => Math.min(1, s + 1));
   };
 
   const applyCoupon = async () => {
     try {
+      const phone = address.phone || user?.phone || '';
       const r = buyNowMode
-        ? await api.post('/checkout/apply-coupon', { code: coupon, buyNowItem, customerPhone: customer.phone })
-        : await api.post('/cart/coupon', { code: coupon, customerPhone: customer.phone });
+        ? await api.post('/checkout/apply-coupon', { code: coupon, buyNowItem, customerPhone: phone })
+        : await api.post('/cart/coupon', { code: coupon, customerPhone: phone });
       if (buyNowMode) setBuyNowItem((item) => ({ ...item, couponCode: coupon.trim().toUpperCase() }));
       setSummary((s) => ({ ...s, ...r.data.data })); toast.success('Coupon applied');
     } catch (e) { toast.error(e.response?.data?.message || 'Invalid coupon'); }
@@ -186,15 +175,15 @@ export default function CheckoutPage() {
   };
 
   const placeOrder = async () => {
-    if (!validateDetails()) { setStep(0); return; }
-    if (!validateAddress()) { setStep(1); return; }
+    if (!validateAddress()) { setStep(0); return; }
     if (!items.length) return toast.error(buyNowMode ? 'Buy now item is missing' : 'Your cart is empty');
     setPlacing(true);
     const payloadAddress = {
       fullName: address.fullName.trim(), phone: address.phone.replace(/\D/g, '').slice(-10), line1: address.line1.trim(), line2: address.line2?.trim() || '',
       area: address.area.trim(), city: address.city.trim(), state: address.state.trim(), pincode: address.pincode.trim(), country: address.country || 'India',
     };
-    const payload = { address: payloadAddress, deliveryMethod: 'standard', notes: `Customer: ${customer.firstName.trim()} | Email: ${customer.email.trim()} | Contact: ${customer.phone.trim()}`, customer: { firstName: customer.firstName.trim(), email: customer.email.trim(), phone: customer.phone.replace(/\D/g, '').slice(-10) }, ...(buyNowMode && buyNowItem ? { buyNowItem } : {}) };
+    const customer = { firstName: payloadAddress.fullName.split(/\s+/)[0] || payloadAddress.fullName, email: email.trim(), phone: payloadAddress.phone };
+    const payload = { address: payloadAddress, deliveryMethod: 'standard', notes: `Customer: ${payloadAddress.fullName} | Email: ${customer.email} | Contact: ${customer.phone}`, customer, ...(buyNowMode && buyNowItem ? { buyNowItem } : {}) };
     const hasCustomizable = items.some(isCustomizableItem);
     const afterSuccess = (orderNumber) => {
       if (buyNowMode) sessionStorage.removeItem('dks_buy_now');
@@ -299,23 +288,12 @@ export default function CheckoutPage() {
           <div className="order-3 rounded-premium border border-line bg-white p-5 shadow-card sm:p-8 lg:order-none">
             {step === 0 && (
               <div>
-                <h2 className="font-heading text-2xl text-ink">Customer details</h2>
-                <p className="mt-1 text-sm text-muted">We'll use these details for order confirmation and updates.</p>
-                <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                  <Field label="First name" value={customer.firstName} onChange={(e)=>setCustomer(c=>({...c,firstName:e.target.value}))} placeholder="Enter first name" error={errors.firstName} />
-                  <Field label="Contact number" value={customer.phone} onChange={(e)=>setCustomer(c=>({...c,phone:e.target.value}))} placeholder="10-digit mobile number" error={errors.phone} inputMode="numeric" />
-                  <div className="sm:col-span-2"><Field label="Email ID" type="email" value={customer.email} onChange={(e)=>setCustomer(c=>({...c,email:e.target.value}))} placeholder="you@example.com" error={errors.email} /></div>
-                </div>
-              </div>
-            )}
-
-            {step === 1 && (
-              <div>
-                <h2 className="font-heading text-2xl text-ink">Delivery address</h2>
-                <p className="mt-1 text-sm text-muted">Enter where you want your gift delivered.</p>
+                <h2 className="font-heading text-2xl text-ink">Delivery details</h2>
+                <p className="mt-1 text-sm text-muted">Enter contact and delivery details once for this order.</p>
                 <div className="mt-6 grid gap-4 sm:grid-cols-2">
                   <Field label="Full name" value={address.fullName} onChange={(e)=>setAddress(a=>({...a,fullName:e.target.value}))} placeholder="Recipient full name" error={errors.fullName} />
-                  <Field label="Phone" value={address.phone} onChange={(e)=>setAddress(a=>({...a,phone:e.target.value}))} placeholder="10-digit mobile number" error={errors.phone} inputMode="numeric" />
+                  <Field label="Phone number" value={address.phone} onChange={(e)=>setAddress(a=>({...a,phone:e.target.value}))} placeholder="10-digit mobile number" error={errors.phone} inputMode="numeric" />
+                  <div className="sm:col-span-2"><Field label="Email ID" type="email" value={email} onChange={(e)=>setEmail(e.target.value)} placeholder="you@example.com" error={errors.email} /></div>
                   <div className="sm:col-span-2"><Field label="Door number / Street address" value={address.line1} onChange={(e)=>setAddress(a=>({...a,line1:e.target.value}))} placeholder="House no, building and street" error={errors.line1} /></div>
                   <Field label="Area" value={address.area} onChange={(e)=>setAddress(a=>({...a,area:e.target.value}))} placeholder="Area / locality" error={errors.area} />
                   <div className="sm:col-span-2"><label className="mb-1.5 block text-sm font-medium text-ink">Landmark / Apartment <span className="text-muted font-normal">(optional)</span></label><input value={address.line2} onChange={(e)=>setAddress(a=>({...a,line2:e.target.value}))} placeholder="Apartment, landmark, etc." className="w-full rounded-xl border border-line bg-white px-4 py-3 text-sm outline-none transition focus:border-accent" /></div>
@@ -327,7 +305,7 @@ export default function CheckoutPage() {
               </div>
             )}
 
-            {step === 2 && (
+            {step === 1 && (
               <div>
                 <h2 className="font-heading text-2xl text-ink">Payment method</h2>
                 <p className="mt-1 text-sm text-muted">Review your details and place the order securely.</p>
@@ -356,10 +334,10 @@ export default function CheckoutPage() {
                 <div className="mt-6 rounded-2xl border border-line bg-surface/30 p-5">
                   <p className="text-sm font-semibold text-ink">Order summary</p>
                   <div className="mt-3 space-y-2 text-sm text-muted">
-                    <div className="flex justify-between gap-4"><span>Name</span><span className="text-right text-ink">{customer.firstName || '-'}</span></div>
-                    <div className="flex justify-between gap-4"><span>Email</span><span className="text-right text-ink break-all">{customer.email || '-'}</span></div>
-                    <div className="flex justify-between gap-4"><span>Contact</span><span className="text-right text-ink">{customer.phone || '-'}</span></div>
-                     <div className="flex justify-between gap-4"><span>Address</span><span className="text-right text-ink">{[address.line1, address.area, address.city, address.state, address.pincode].filter(Boolean).join(', ') || '-'}</span></div>
+                    <div className="flex justify-between gap-4"><span>Name</span><span className="text-right text-ink">{address.fullName || '-'}</span></div>
+                    <div className="flex justify-between gap-4"><span>Email</span><span className="text-right text-ink break-all">{email || '-'}</span></div>
+                    <div className="flex justify-between gap-4"><span>Contact</span><span className="text-right text-ink">{address.phone || '-'}</span></div>
+                    <div className="flex justify-between gap-4"><span>Address</span><span className="text-right text-ink">{[address.line1, address.area, address.city, address.state, address.pincode].filter(Boolean).join(', ') || '-'}</span></div>
                   </div>
                 </div>
 
@@ -376,7 +354,7 @@ export default function CheckoutPage() {
 
             <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
               <Button variant="secondary" className="w-full sm:w-auto" onClick={() => { setErrors({}); setStep((s) => Math.max(0, s - 1)); }} disabled={step === 0 || placing}>Back</Button>
-              {step < 2 && <Button className="w-full sm:w-auto" onClick={next}>Continue</Button>}
+              {step < 1 && <Button className="w-full sm:w-auto" onClick={next}>Continue</Button>}
             </div>
           </div>
 

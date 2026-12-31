@@ -15,6 +15,7 @@ const getRazorpay = require('../config/razorpay');
 const { normalizeMobile, reserve: reserveCouponRedemption, redeem: redeemCouponRedemption, release: releaseCouponRedemption } = require('../utils/couponRedemption');
 const { availableStock, unitPrice, reserveProductStock } = require('../utils/productInventory');
 const { calculateDelivery } = require('../utils/deliveryPricing');
+const { syncCartFreeGift } = require('../utils/freeGift');
 
 const GIFT_WRAP_FEE = 30;
 const itemUnitPrice = (item) => unitPrice(item?.product, item?.color);
@@ -199,19 +200,27 @@ exports.createRazorpayOrder = asyncHandler(async (req, res) => {
   const { address = {}, deliveryMethod = 'standard', notes, customer = {}, buyNowItem } = req.body;
   const normalizedAddress = validateAddress(address, customer);
   const { cart, totals, mode, delivery } = await getCartAndTotals(req.user._id, buyNowItem, normalizedAddress.state);
+  const amountPaise = Math.round(Number(totals.total || 0) * 100);
+  if (!Number.isFinite(amountPaise) || amountPaise < 100) throw new ApiError(400, 'Order amount must be at least Rs. 1 for online payment');
   const couponMobile = cart.coupon ? normalizeMobile(customer.phone || address.phone) : '';
   const couponClaimRef = cart.coupon ? crypto.randomBytes(16).toString('hex') : '';
   const localOrder = await Order.create({
     user: req.user._id, orderNumber: makeOrderNumber(), items: buildOrderItems(cart), shippingAddress: normalizedAddress,
     status: 'Pending', statusHistory: [{ status: 'Pending', note: 'Razorpay order created' }], paymentStatus: 'Pending',
-     subtotal: totals.subtotal, giftWrapFee: totals.giftWrapFee || 0, discount: totals.discount, shipping: totals.shipping, total: totals.total, couponCode: cart.coupon?.code || '', couponMobile, deliveryMethod, deliveryPricingSnapshot: { state: normalizedAddress.state, calculatedCharge: delivery.charge, configuredAt: delivery.pricing.updatedAt },
+     subtotal: totals.subtotal, giftWrapFee: totals.giftWrapFee || 0, discount: totals.discount, shipping: totals.shipping, total: totals.total, couponCode: cart.coupon?.code || '', couponMobile, deliveryMethod, deliveryPricingSnapshot: { state: normalizedAddress.state, calculatedCharge: delivery?.charge ?? 0, configuredAt: delivery?.pricing?.updatedAt || new Date() },
     notes: [notes, customer.firstName ? `First name: ${String(customer.firstName).trim()}` : '', customer.email ? `Email: ${String(customer.email).trim()}` : '', customer.phone ? `Contact: ${String(customer.phone).replace(/\D/g, '').slice(-10)}` : '', mode === 'buynow' ? 'Checkout mode: Buy Now' : ''].filter(Boolean).join(' | '),
   });
-  if (cart.coupon) await reserveCouponRedemption({ couponId: cart.coupon._id, mobile: couponMobile, userId: req.user._id, checkoutRef: couponClaimRef });
-  const rpOrder = await razorpay.orders.create({ amount: Math.round(totals.total * 100), currency: 'INR', receipt: localOrder.orderNumber, notes: { localOrderId: String(localOrder._id), userId: String(req.user._id), mode } });
-  const payment = await Payment.create({ user: req.user._id, order: localOrder._id, provider: 'razorpay', razorpayOrderId: rpOrder.id, amount: totals.total, currency: 'INR', status: 'created', raw: { create: rpOrder, buyNow: mode === 'buynow', buyNowItem: mode === 'buynow' ? buyNowItem : undefined, couponClaimRef, couponId: cart.coupon?._id ? String(cart.coupon._id) : undefined } });
-  localOrder.payment = payment._id; await localOrder.save();
-  res.json({ success: true, data: { keyId: process.env.RAZORPAY_KEY_ID, razorpayOrderId: rpOrder.id, amount: rpOrder.amount, currency: rpOrder.currency, localOrderId: localOrder._id, orderNumber: localOrder.orderNumber, mode, customer: { name: normalizedAddress.fullName, email: customer.email || req.user.email, contact: normalizedAddress.phone } } });
+  try {
+    if (cart.coupon) await reserveCouponRedemption({ couponId: cart.coupon._id, mobile: couponMobile, userId: req.user._id, checkoutRef: couponClaimRef });
+    const rpOrder = await razorpay.orders.create({ amount: amountPaise, currency: 'INR', receipt: localOrder.orderNumber, notes: { localOrderId: String(localOrder._id), userId: String(req.user._id), mode } });
+    const payment = await Payment.create({ user: req.user._id, order: localOrder._id, provider: 'razorpay', razorpayOrderId: rpOrder.id, amount: totals.total, currency: 'INR', status: 'created', raw: { create: rpOrder, buyNow: mode === 'buynow', buyNowItem: mode === 'buynow' ? buyNowItem : undefined, couponClaimRef, couponId: cart.coupon?._id ? String(cart.coupon._id) : undefined } });
+    localOrder.payment = payment._id; await localOrder.save();
+    res.json({ success: true, data: { keyId: process.env.RAZORPAY_KEY_ID, razorpayOrderId: rpOrder.id, amount: rpOrder.amount, currency: rpOrder.currency, localOrderId: localOrder._id, orderNumber: localOrder.orderNumber, mode, customer: { name: normalizedAddress.fullName, email: customer.email || req.user.email, contact: normalizedAddress.phone } } });
+  } catch (err) {
+    if (err instanceof ApiError) throw err;
+    const detail = err?.error?.description || err?.description || err?.message || 'Razorpay order creation failed';
+    throw new ApiError(502, `Payment gateway error: ${detail}`);
+  }
 });
 
 exports.verifyRazorpayPayment = asyncHandler(async (req, res) => {

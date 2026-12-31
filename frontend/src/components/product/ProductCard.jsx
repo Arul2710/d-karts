@@ -59,7 +59,7 @@ export default function ProductCard({ product, variant = 'default' }) {
     if (images.length < 2 || slideRef.current) return;
     slideRef.current = setInterval(() => {
       setImgIndex((i) => (i + 1) % images.length);
-    }, 2800);
+    }, 1200);
   };
   useEffect(() => () => clearInterval(slideRef.current), []);
   const slideHandlers = { onMouseEnter: startSlide, onMouseLeave: stopSlide, onFocus: startSlide, onBlur: stopSlide };
@@ -130,7 +130,7 @@ export default function ProductCard({ product, variant = 'default' }) {
         height={height}
         alt={i === 0 ? product.name : ''}
         aria-hidden={i === 0 ? undefined : true}
-        className={`absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-1000 ease-in-out ${i === (imgIndex % Math.max(list.length, 1)) ? `opacity-100 ${hoverScale}` : 'opacity-0 scale-[1.03]'}`}
+        className={`absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-500 ease-in-out ${i === (imgIndex % Math.max(list.length, 1)) ? `opacity-100 ${hoverScale}` : 'opacity-0 scale-[1.03]'}`}
         loading="lazy"
         decoding="async"
         onError={handleImgError}

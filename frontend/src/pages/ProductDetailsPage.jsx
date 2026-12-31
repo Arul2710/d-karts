@@ -130,9 +130,10 @@ export default function ProductDetailsPage() {
 
   const onBuyNow = () => {
     if (!validate()) return;
+    if (!requireLogin(user, navigate, 'Please login to continue to checkout')) return;
     const buyNowItem = {
       productId,
-      product: { _id: productId, id: productId, name: product.name, slug: product.slug, price: displayPrice, compareAtPrice, stock: displayStock, images: product.images || [], image: product.image || images[0] || '' },
+      product: { _id: productId, id: productId, name: product.name, slug: product.slug, price: displayPrice, compareAtPrice: compareAt, stock: displayStock, images: product.images || [], image: product.image || images[0] || '' },
       quantity: qty,
       color: effectiveColor,
       giftWrap,
@@ -252,7 +253,7 @@ export default function ProductDetailsPage() {
                 <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
                   <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-[#333]">
                     <input type="checkbox" checked={giftWrap} onChange={(e) => setGiftWrap(e.target.checked)} className="h-4 w-4 accent-[#B8860B]" />
-                    <span className="font-medium">Add gift wrap <span className="text-xs font-normal text-muted">(+₹30/item)</span></span>
+                    <span className="font-medium">Add gift wrap <span className="text-xs font-normal text-muted">(+Rs. 30/item)</span></span>
                   </label>
                   <label className="inline-flex cursor-pointer items-center gap-2 text-sm text-[#333]">
                     <input type="checkbox" checked={greetingCard} onChange={(e) => setGreetingCard(e.target.checked)} className="h-4 w-4 accent-[#B8860B]" />

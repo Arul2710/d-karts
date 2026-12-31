@@ -58,7 +58,8 @@ exports.getSummary = asyncHandler(async (req, res) => {
     const buyNowItem = req.body?.buyNowItem || JSON.parse(req.query.buyNowItem);
     const cart = await buildBuyNowCart(buyNowItem);
     const delivery = state ? await calculateDelivery(state, calcTotals(cart.items).subtotal) : { charge: 0 };
-    return res.json({ success: true, data: { cart, totals: calcTotals(cart.items, cart.coupon, delivery.charge), delivery: { configured: !!state, charge: delivery.charge, free: !!delivery.free }, mode: 'buynow', freeGift: { enabled: false, eligible: false } } });
+    const freeGift = await buildOffer(cart.items);
+    return res.json({ success: true, data: { cart, totals: calcTotals(cart.items, cart.coupon, delivery.charge), delivery: { configured: !!state, charge: delivery.charge, free: !!delivery.free }, mode: 'buynow', freeGift: { ...freeGift, buyNowMode: true, claimed: false } } });
   }
   const cart = await Cart.findOne({ user: req.user._id }).populate('items.product').populate('coupon');
   if (!cart) return res.json({ success: true, data: { items: [], totals: calcTotals([]), delivery: { configured: false, charge: 0 }, freeGift: await buildOffer([]) } });

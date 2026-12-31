@@ -369,7 +369,7 @@ export default function CheckoutPage() {
                 </div>
 
                 <Button className="mt-6 w-full py-4 text-base" onClick={placeOrder} disabled={placing || !items.length || !!deliveryError || deliveryLoading}>
-                  {placing ? 'Processing...' : `${paymentMethod === 'razorpay' ? 'Pay with Razorpay' : 'Place Order'} ΓÇó ${formatINR(totals.total)}`}
+                  {placing ? 'Processing...' : `${paymentMethod === 'razorpay' ? 'Pay with Razorpay' : 'Place Order'} - ${formatINR(totals.total)}`}
                 </Button>
               </div>
             )}
@@ -404,7 +404,7 @@ export default function CheckoutPage() {
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-semibold uppercase tracking-wide text-amber-800">Free Gift</p>
                     <p className="truncate text-sm font-medium text-ink">{summary.freeGift.giftProduct.name}</p>
-                    <p className="text-xs text-muted">{summary.freeGift.claimed ? <span className="font-medium text-emerald-700">Added to your order (Free)</span> : summary.freeGift.eligible ? <span className="font-medium text-emerald-700">Unlocked ? add it from cart</span> : <span>Add {formatINR(summary.freeGift.remaining || 0)} more to claim this gift</span>}</p>
+                    <p className="text-xs text-muted">{summary.freeGift.claimed ? <span className="font-medium text-emerald-700">Added to your order (Free)</span> : summary.freeGift.eligible ? <span className="font-medium text-emerald-700">{summary.freeGift.buyNowMode ? 'Unlocked - add this item to cart to claim your free gift' : 'Unlocked - add it from cart'}</span> : <span>Add {formatINR(summary.freeGift.remaining || 0)} more to claim this gift</span>}</p>
                   </div>
                 </div>
               </div>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { Pencil, Trash2 } from 'lucide-react';
+import { Pencil, Trash2, Gift } from 'lucide-react';
 import api from '../../services/api';
 import Button from '../../components/common/Button';
 import AdminPage from '../../components/admin/AdminPage';
@@ -13,8 +13,14 @@ export default function AdminCoupons() {
   const [form, setForm] = useState(empty);
   const [editing, setEditing] = useState(null);
   const [confirm, setConfirm] = useState(null);
+  const [savingOffer, setSavingOffer] = useState(false);
+  const [products, setProducts] = useState([]);
+  const [freeGift, setFreeGift] = useState({ enabled: false, minCartValue: 0, product: '', message: '' });
   const load = () => api.get('/admin/coupons').then((r) => setItems(r.data.data.items || [])).catch(() => {});
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load();
+    api.get('/admin/settings').then((r) => { const fg = r.data?.data?.item?.freeGift || {}; setFreeGift({ enabled: !!fg.enabled, minCartValue: Number(fg.minCartValue || 0), product: fg.product?._id || fg.product || '', message: fg.message || '' }); }).catch(() => {});
+    api.get('/admin/products?limit=200&sort=newest').then((r) => setProducts(r.data?.data?.items || r.data?.data?.products || [])).catch(() => {});
+  }, []);
   const save = async () => {
     try {
       if (!String(form.code || '').trim()) return toast.error('Coupon code is required');
@@ -27,9 +33,18 @@ export default function AdminCoupons() {
   };
   const edit = (c) => { setEditing(c._id); setForm({ code: c.code || '', type: c.type || 'percentage', value: c.value ?? '', minPurchase: c.minPurchase ?? 0, maxDiscount: c.maxDiscount ?? 0, usageLimit: c.usageLimit ?? 0, expiresAt: c.expiresAt ? String(c.expiresAt).slice(0, 10) : '', isActive: c.isActive !== false }); };
   const del = async () => { if (!confirm) return; try { await api.delete(`/admin/coupons/${confirm}`); toast.success('Coupon deleted'); setConfirm(null); load(); } catch (e) { toast.error(e.response?.data?.message || 'Failed'); } };
+  const saveFreeGift = async () => {
+    try {
+      if (freeGift.enabled && (!freeGift.product || Number(freeGift.minCartValue || 0) <= 0)) return toast.error('Select a gift product and minimum cart value');
+      setSavingOffer(true);
+      await api.put('/admin/settings', { freeGift: { enabled: !!freeGift.enabled, minCartValue: Math.max(0, Number(freeGift.minCartValue || 0)), product: freeGift.product || null, message: String(freeGift.message || '').trim() } });
+      toast.success('Free gift offer saved');
+    } catch (e) { toast.error(e.response?.data?.message || 'Failed to save offer'); }
+    finally { setSavingOffer(false); }
+  };
 
   return (
-    <AdminPage title="Coupons" subtitle="Create and manage discount codes.">
+    <AdminPage title="Coupons & Offers" subtitle="Create discount codes and configure cart offers.">
       <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
         <div className="rounded-2xl border border-line bg-white p-5 shadow-card overflow-x-auto -mx-2 px-2 sm:mx-0 sm:px-5">
           <table className="w-full min-w-[560px] text-sm">
@@ -61,6 +76,25 @@ export default function AdminCoupons() {
           {editing && <Button variant="secondary" className="w-full" onClick={() => { setEditing(null); setForm(empty); }}>Cancel</Button>}
         </div>
       </div>
+
+      <div className="mt-6 rounded-2xl border border-line bg-white p-5 shadow-card space-y-4">
+        <div className="flex items-center gap-2 text-ink"><Gift size={18} className="text-accent" /><p className="font-heading text-xl">Free Gift Offer</p></div>
+        <p className="text-sm text-muted">Show a free gift when cart value reaches a target. Customer sees the gift and can claim it (added as ?0). You can disable this anytime.</p>
+        <label className="flex items-center gap-2 text-sm text-muted"><input type="checkbox" checked={!!freeGift.enabled} onChange={(e) => setFreeGift((f) => ({ ...f, enabled: e.target.checked }))} />Enable free gift offer</label>
+        <div className="grid gap-4 md:grid-cols-2">
+          <label className="block text-sm"><span className="mb-1 block text-muted">Minimum cart value (?)</span><input type="number" min="0" value={freeGift.minCartValue ?? 0} onChange={(e) => setFreeGift((f) => ({ ...f, minCartValue: e.target.value }))} className="w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-accent" placeholder="e.g. 999" /></label>
+          <label className="block text-sm"><span className="mb-1 block text-muted">Free gift product</span>
+            <select value={freeGift.product || ''} onChange={(e) => setFreeGift((f) => ({ ...f, product: e.target.value }))} className="w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-accent">
+              <option value="">Select a product</option>
+              {products.map((p) => <option key={p._id} value={p._id}>{p.name} (Rs. {p.price}){p.isActive === false ? ' - inactive' : ''}</option>)}
+            </select>
+          </label>
+          <label className="block text-sm md:col-span-2"><span className="mb-1 block text-muted">Message (optional)</span><input value={freeGift.message || ''} onChange={(e) => setFreeGift((f) => ({ ...f, message: e.target.value }))} className="w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-accent" placeholder="e.g. Add more and claim your free gift!" /></label>
+        </div>
+        {freeGift.enabled && (!freeGift.product || Number(freeGift.minCartValue || 0) <= 0) && <p className="text-xs text-amber-700">Select a gift product and set minimum cart value to activate this offer.</p>}
+        <Button onClick={saveFreeGift} disabled={savingOffer}>{savingOffer ? 'Saving...' : 'Save Free Gift Offer'}</Button>
+      </div>
+
           <ConfirmModal open={!!confirm} title="Delete coupon" message="Delete this coupon?" onConfirm={del} onClose={() => setConfirm(null)} />
     </AdminPage>
   );

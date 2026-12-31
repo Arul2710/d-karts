@@ -430,8 +430,20 @@ exports.createBanner = asyncHandler(async (req, res) => { const item = await Ban
 exports.updateBanner = asyncHandler(async (req, res) => { const body = normalizeBanner(req.body); if (body.image && !body.imagePublicId) { body.imagePublicId = body.imagePublicId || ''; } const item = await Banner.findByIdAndUpdate(req.params.id, body, { returnDocument: 'after' }); res.json({ success: true, data: { item } }); });
 exports.deleteBanner = asyncHandler(async (req, res) => { await Banner.findByIdAndDelete(req.params.id); res.json({ success: true }); });
 
-exports.getSettings = asyncHandler(async (req, res) => { let item = await StoreSettings.findOne({ key: 'default' }); if (!item) item = await StoreSettings.create({ key: 'default' }); res.json({ success: true, data: { item } }); });
-exports.updateSettings = asyncHandler(async (req, res) => { const item = await StoreSettings.findOneAndUpdate({ key: 'default' }, { $set: req.body, key: 'default' }, { returnDocument: 'after', upsert: true }); res.json({ success: true, data: { item } }); });
+exports.getSettings = asyncHandler(async (req, res) => { let item = await StoreSettings.findOne({ key: 'default' }).populate('freeGift.product', 'name slug price images isActive stock'); if (!item) item = await StoreSettings.create({ key: 'default' }); res.json({ success: true, data: { item } }); });
+exports.updateSettings = asyncHandler(async (req, res) => {
+  const body = { ...req.body };
+  if (body.freeGift) {
+    body.freeGift = {
+      enabled: !!body.freeGift.enabled,
+      minCartValue: Math.max(0, Number(body.freeGift.minCartValue || 0)),
+      product: body.freeGift.product || null,
+      message: String(body.freeGift.message || '').trim().slice(0, 120),
+    };
+  }
+  const item = await StoreSettings.findOneAndUpdate({ key: 'default' }, { $set: body, key: 'default' }, { returnDocument: 'after', upsert: true }).populate('freeGift.product', 'name slug price images isActive stock');
+  res.json({ success: true, data: { item } });
+});
 
 
 exports.getNotificationInsights = asyncHandler(async (req, res) => {

@@ -44,7 +44,7 @@ export default function CheckoutPage() {
   const [summaryLoading, setSummaryLoading] = useState(true);
   const [summaryError, setSummaryError] = useState('');
   const [summaryReloadKey, setSummaryReloadKey] = useState(0);
-  const [summary, setSummary] = useState({ totals: { subtotal: 0, discount: 0, shipping: 0, total: 0, couponCode: '' }, cart: { items: [] } });
+  const [summary, setSummary] = useState({ totals: { subtotal: 0, discount: 0, shipping: 0, total: 0, couponCode: '' }, cart: { items: [] }, freeGift: null });
   const [coupon, setCoupon] = useState('');
   const [errors, setErrors] = useState({});
   const [customer, setCustomer] = useState({ firstName: '', email: '', phone: '' });
@@ -369,7 +369,7 @@ export default function CheckoutPage() {
                 </div>
 
                 <Button className="mt-6 w-full py-4 text-base" onClick={placeOrder} disabled={placing || !items.length || !!deliveryError || deliveryLoading}>
-                  {placing ? 'Processing...' : `${paymentMethod === 'razorpay' ? 'Pay with Razorpay' : 'Place Order'} • ${formatINR(totals.total)}`}
+                  {placing ? 'Processing...' : `${paymentMethod === 'razorpay' ? 'Pay with Razorpay' : 'Place Order'} ΓÇó ${formatINR(totals.total)}`}
                 </Button>
               </div>
             )}
@@ -384,21 +384,31 @@ export default function CheckoutPage() {
             <p className="font-heading text-2xl text-ink">Order Total</p>
             <div className="mt-4 max-h-64 space-y-3 overflow-auto pr-1">
               {items.map((item) => {
-                const unit = Number(item.product?.price || 0);
-                const variantText = '';
+                const unit = item.isFreeGift ? 0 : Number(item.product?.price || 0);
                 return (
                 <div key={item._id} className="flex gap-3">
                   <img src={item.product?.images?.[0]?.url || item.product?.image} width="56" height="56" loading="lazy" decoding="async" alt={item.product?.name} className="h-14 w-14 rounded-lg border border-line bg-surface object-cover" onError={handleImgError} />
                   <div className="min-w-0 flex-1">
-                    <p className="line-clamp-1 text-sm font-medium text-ink">{item.product?.name}</p>
-                    {variantText && <p className="line-clamp-1 text-[11px] text-muted">{variantText}</p>}
-                    <p className="text-xs text-muted">Qty {item.quantity}{item.giftWrap ? ' · Gift wrap' : ''}</p>
+                    <p className="line-clamp-1 text-sm font-medium text-ink">{item.product?.name} {item.isFreeGift && <span className="ml-1 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800">FREE GIFT</span>}</p>
+                    <p className="text-xs text-muted">Qty {item.quantity}{!item.isFreeGift && item.giftWrap ? ' ? Gift wrap' : ''}</p>
                   </div>
-                  <p className="text-sm font-medium text-ink">{formatINR(unit * item.quantity)}</p>
+                  <p className="text-sm font-medium text-ink">{item.isFreeGift ? 'Free' : formatINR(unit * item.quantity)}</p>
                 </div>
               ); })}
               {!items.length && <div className="rounded-lg bg-surface/60 p-3 text-sm text-muted"><p>{buyNowMode ? 'Your Buy Now item is unavailable.' : 'Your cart is empty.'}</p><Link to="/shop" className="mt-2 inline-block font-medium text-ink underline underline-offset-2">Browse gifts</Link></div>}
             </div>
+            {summary.freeGift?.enabled && summary.freeGift?.giftProduct && (
+              <div className={`mt-4 rounded-xl border p-3 ${summary.freeGift.claimed || summary.freeGift.eligible ? 'border-emerald-200 bg-emerald-50/50' : 'border-amber-200 bg-amber-50/40'}`}>
+                <div className="flex items-center gap-3">
+                  <img src={summary.freeGift.giftProduct.image} alt={summary.freeGift.giftProduct.name} className="h-12 w-12 rounded-lg object-cover bg-white" onError={handleImgError} />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-amber-800">Free Gift</p>
+                    <p className="truncate text-sm font-medium text-ink">{summary.freeGift.giftProduct.name}</p>
+                    <p className="text-xs text-muted">{summary.freeGift.claimed ? <span className="font-medium text-emerald-700">Added to your order (Free)</span> : summary.freeGift.eligible ? <span className="font-medium text-emerald-700">Unlocked ? add it from cart</span> : <span>Add {formatINR(summary.freeGift.remaining || 0)} more to claim this gift</span>}</p>
+                  </div>
+                </div>
+              </div>
+            )}
 
             <div className="mt-5 space-y-3 border-t border-line pt-5 text-sm text-muted">
               <div className="flex justify-between"><span>Items subtotal</span><span>{formatINR(Math.max(0, Number(totals.subtotal || 0) - Number(totals.giftWrapFee || 0)))}</span></div>

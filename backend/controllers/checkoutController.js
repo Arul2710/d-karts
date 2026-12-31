@@ -5,12 +5,14 @@ const ApiError = require('../utils/ApiError');
 const { assertAvailable } = require('../utils/couponRedemption');
 const { availableStock, unitPrice } = require('../utils/productInventory');
 const { calculateDelivery } = require('../utils/deliveryPricing');
+const { buildOffer, syncCartFreeGift } = require('../utils/freeGift');
 
 const GIFT_WRAP_FEE = 30;
-const itemUnitPrice = (item) => unitPrice(item?.product, item?.color);
+const itemUnitPrice = (item) => (item?.isFreeGift ? 0 : unitPrice(item?.product, item?.color));
 const calcTotals = (items, coupon = null, shipping = 0) => {
-  const itemsSubtotal = items.reduce((s, i) => s + itemUnitPrice(i) * i.quantity, 0);
-  const giftWrapFee = items.reduce((s, i) => s + (i.giftWrap ? GIFT_WRAP_FEE * i.quantity : 0), 0);
+  const paid = (items || []).filter((i) => !i.isFreeGift);
+  const itemsSubtotal = paid.reduce((s, i) => s + itemUnitPrice(i) * i.quantity, 0);
+  const giftWrapFee = paid.reduce((s, i) => s + (i.giftWrap ? GIFT_WRAP_FEE * i.quantity : 0), 0);
   const subtotal = itemsSubtotal + giftWrapFee;
   let discount = 0;
   if (coupon) {
@@ -56,15 +58,18 @@ exports.getSummary = asyncHandler(async (req, res) => {
     const buyNowItem = req.body?.buyNowItem || JSON.parse(req.query.buyNowItem);
     const cart = await buildBuyNowCart(buyNowItem);
     const delivery = state ? await calculateDelivery(state, calcTotals(cart.items).subtotal) : { charge: 0 };
-    return res.json({ success: true, data: { cart, totals: calcTotals(cart.items, cart.coupon, delivery.charge), delivery: { configured: !!state, charge: delivery.charge, free: !!delivery.free }, mode: 'buynow' } });
+    return res.json({ success: true, data: { cart, totals: calcTotals(cart.items, cart.coupon, delivery.charge), delivery: { configured: !!state, charge: delivery.charge, free: !!delivery.free }, mode: 'buynow', freeGift: { enabled: false, eligible: false } } });
   }
   const cart = await Cart.findOne({ user: req.user._id }).populate('items.product').populate('coupon');
-  if (!cart) return res.json({ success: true, data: { items: [], totals: calcTotals([]), delivery: { configured: false, charge: 0 } } });
-  for (const item of cart.items) {
+  if (!cart) return res.json({ success: true, data: { items: [], totals: calcTotals([]), delivery: { configured: false, charge: 0 }, freeGift: await buildOffer([]) } });
+  const { changed, offer } = await syncCartFreeGift(cart);
+  if (changed) await cart.save();
+  const populated = await Cart.findById(cart._id).populate('items.product').populate('coupon');
+  for (const item of populated.items) {
     if (!item.product || availableStock(item.product) < item.quantity) throw new ApiError(400, `Stock issue for ${item.product?.name || 'an item'}`);
   }
-  const delivery = state ? await calculateDelivery(state, calcTotals(cart.items).subtotal) : { charge: 0 };
-  res.json({ success: true, data: { cart, totals: calcTotals(cart.items, cart.coupon, delivery.charge), delivery: { configured: !!state, charge: delivery.charge, free: !!delivery.free } } });
+  const delivery = state ? await calculateDelivery(state, calcTotals(populated.items).subtotal) : { charge: 0 };
+  res.json({ success: true, data: { cart: populated, totals: calcTotals(populated.items, populated.coupon, delivery.charge), delivery: { configured: !!state, charge: delivery.charge, free: !!delivery.free }, freeGift: offer } });
 });
 
 exports.applyCoupon = asyncHandler(async (req, res) => {
@@ -78,10 +83,12 @@ exports.applyCoupon = asyncHandler(async (req, res) => {
   if (customerPhone) await assertAvailable(coupon._id, customerPhone);
   if (coupon.expiresAt < new Date()) throw new ApiError(400, 'Coupon expired');
   if (coupon.usageLimit && coupon.usedCount >= coupon.usageLimit) throw new ApiError(400, 'Coupon usage limit reached');
-  const subtotal = cart.items.reduce((s, i) => s + itemUnitPrice(i) * i.quantity + (i.giftWrap ? GIFT_WRAP_FEE * i.quantity : 0), 0);
+  const subtotal = (cart.items || []).filter((i) => !i.isFreeGift).reduce((s, i) => s + itemUnitPrice(i) * i.quantity + (i.giftWrap ? GIFT_WRAP_FEE * i.quantity : 0), 0);
   if (subtotal < coupon.minPurchase) throw new ApiError(400, `Minimum purchase is Rs. ${coupon.minPurchase}`);
-  if (buyNowItem) return res.json({ success: true, data: { cart: { ...cart, coupon }, totals: calcTotals(cart.items, coupon), mode: 'buynow' } });
+  if (buyNowItem) return res.json({ success: true, data: { cart: { ...cart, coupon }, totals: calcTotals(cart.items, coupon), mode: 'buynow', freeGift: { enabled: false, eligible: false } } });
   cart.coupon = coupon._id; await cart.save();
+  const { changed, offer } = await syncCartFreeGift(cart);
+  if (changed) await cart.save();
   const populated = await Cart.findById(cart._id).populate('items.product').populate('coupon');
-  res.json({ success: true, data: { cart: populated, totals: calcTotals(populated.items, coupon) } });
+  res.json({ success: true, data: { cart: populated, totals: calcTotals(populated.items, coupon), freeGift: offer } });
 });

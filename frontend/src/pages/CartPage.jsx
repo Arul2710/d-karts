@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { Minus, Plus, Trash2, Tag, ShoppingBag } from 'lucide-react';
+import { Minus, Plus, Trash2, Tag, ShoppingBag, Gift } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Button from '../components/common/Button';
-import { fetchCart, removeCartItem, updateCartItem, applyCartCoupon, removeCartCoupon } from '../store/slices/cartSlice';
+import { fetchCart, removeCartItem, updateCartItem, applyCartCoupon, removeCartCoupon, claimFreeGift } from '../store/slices/cartSlice';
 import { formatINR } from '../utils/format';
 import { handleImgError } from '../utils/image';
 
 export default function CartPage() {
   const dispatch = useDispatch();
-  const { cart, totals } = useSelector((s) => s.cart);
+  const { cart, totals, freeGift } = useSelector((s) => s.cart);
   const { user } = useSelector((s) => s.auth);
   const [code, setCode] = useState('');
   useEffect(() => { dispatch(fetchCart()); }, [dispatch, user]);
@@ -18,6 +18,7 @@ export default function CartPage() {
 
   const onApply = async () => { const res = await dispatch(applyCartCoupon(code)); if (res.meta.requestStatus === 'fulfilled') toast.success('Coupon applied'); else toast.error(res.payload || 'Invalid coupon'); };
   const onRemoveCoupon = async () => { await dispatch(removeCartCoupon()); toast.success('Coupon removed'); };
+  const onClaimGift = async () => { const res = await dispatch(claimFreeGift()); if (res.meta.requestStatus === 'fulfilled') toast.success('Free gift added to cart'); else toast.error(res.payload || 'Could not claim free gift'); };
 
   const items = cart?.items || [];
 
@@ -30,33 +31,37 @@ export default function CartPage() {
       <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="space-y-3">
           {items.length ? items.map((item) => {
-            const unit = Number(item.product?.price || 0);
+            const freeGiftItem = !!item.isFreeGift;
+            const unit = freeGiftItem ? 0 : Number(item.product?.price || 0);
             const maxQty = Number(item.product?.stock || 0) || 99;
             return (
-              <div key={item._id} className="flex gap-3 rounded-xl border border-line/70 bg-white p-3 shadow-sm sm:gap-4 sm:p-4">
+              <div key={item._id} className={`flex gap-3 rounded-xl border bg-white p-3 shadow-sm sm:gap-4 sm:p-4 ${freeGiftItem ? 'border-emerald-200 bg-emerald-50/30' : 'border-line/70'}`}>
                 <Link to={`/product/${item.product?.slug}`} className="shrink-0">
                   <img src={item.product?.images?.[0]?.url || item.product?.image} width="96" height="112" loading="lazy" decoding="async" alt={item.product?.name} className="h-24 w-20 rounded-lg bg-surface object-cover sm:h-28 sm:w-24" onError={handleImgError} />
                 </Link>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <Link to={`/product/${item.product?.slug}`} className="block font-heading text-lg leading-tight text-ink hover:text-accent line-clamp-2 sm:text-xl">{item.product?.name}</Link>
-                      <p className="mt-1 text-xs text-muted sm:text-sm">{formatINR(unit)} each</p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Link to={`/product/${item.product?.slug}`} className="block font-heading text-lg leading-tight text-ink hover:text-accent line-clamp-2 sm:text-xl">{item.product?.name}</Link>
+                        {freeGiftItem && <span className="inline-flex rounded-full bg-emerald-100 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-emerald-800">Free Gift</span>}
+                      </div>
+                      <p className="mt-1 text-xs text-muted sm:text-sm">{freeGiftItem ? <><span className="line-through">{formatINR(item.product?.price || 0)}</span> <span className="font-semibold text-emerald-700">Free</span></> : `${formatINR(unit)} each`}</p>
                       {item.color && <p className="mt-1 text-xs text-muted">Color: {item.color}</p>}
-                      {item.giftWrap && <p className="mt-1 text-xs text-emerald-700">Gift wrap: +₹30/item</p>}
-                      {(item.greetingCard || item.message) && <p className="mt-1 text-xs text-amber-700 line-clamp-2">Message: {item.message || 'Yes'}</p>}
-                      {maxQty <= 0 && <p className="mt-1 text-xs text-red-600">Out of stock</p>}
+                      {!freeGiftItem && item.giftWrap && <p className="mt-1 text-xs text-emerald-700">Gift wrap: +₹30/item</p>}
+                      {!freeGiftItem && (item.greetingCard || item.message) && <p className="mt-1 text-xs text-amber-700 line-clamp-2">Message: {item.message || 'Yes'}</p>}
+                      {!freeGiftItem && maxQty <= 0 && <p className="mt-1 text-xs text-red-600">Out of stock</p>}
                     </div>
                     <button onClick={() => dispatch(removeCartItem(item._id))} className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted transition hover:bg-red-50 hover:text-red-600" aria-label="Remove item"><Trash2 size={16}/></button>
                   </div>
 
                   <div className="mt-3 flex items-center justify-between gap-3">
-                    <div className="inline-flex items-center rounded-full border border-line bg-white">
+                    {freeGiftItem ? <p className="text-xs text-emerald-700">Unlocked reward</p> : <div className="inline-flex items-center rounded-full border border-line bg-white">
                       <button className="grid h-8 w-8 place-items-center" onClick={() => dispatch(updateCartItem({ itemId: item._id, quantity: item.quantity - 1 }))} aria-label="Decrease quantity"><Minus size={13}/></button>
                       <span className="w-8 text-center text-sm font-medium">{item.quantity}</span>
                       <button className="grid h-8 w-8 place-items-center disabled:opacity-40" onClick={() => dispatch(updateCartItem({ itemId: item._id, quantity: Math.min(maxQty, item.quantity + 1) }))} disabled={item.quantity >= maxQty} aria-label="Increase quantity"><Plus size={13}/></button>
-                    </div>
-                    <p className="text-sm font-semibold text-ink sm:text-base">{formatINR(unit * item.quantity)}</p>
+                    </div>}
+                    <p className="text-sm font-semibold text-ink sm:text-base">{freeGiftItem ? 'Free' : formatINR(unit * item.quantity)}</p>
                   </div>
                 </div>
               </div>
@@ -73,6 +78,21 @@ export default function CartPage() {
 
         <div className="h-fit rounded-xl border border-line/70 bg-white p-5 shadow-sm lg:sticky lg:top-24">
           <p className="font-heading text-2xl text-ink">Order Summary</p>
+          {freeGift?.enabled && freeGift?.giftProduct && (
+            <div className={`mt-4 rounded-xl border p-3 ${freeGift.eligible ? 'border-emerald-200 bg-emerald-50/50' : 'border-amber-200 bg-amber-50/40'}`}>
+              <div className="flex items-start gap-3">
+                <img src={freeGift.giftProduct.image} alt={freeGift.giftProduct.name} className="h-16 w-14 rounded-lg object-cover bg-white" onError={handleImgError} />
+                <div className="min-w-0 flex-1">
+                  <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-amber-800"><Gift size={13}/> Free Gift Offer</p>
+                  <p className="mt-1 text-sm font-medium text-ink line-clamp-2">{freeGift.giftProduct.name}</p>
+                  <p className="text-xs text-muted"><span className="line-through">{formatINR(freeGift.giftProduct.price)}</span> <span className="font-semibold text-emerald-700">Free</span></p>
+                </div>
+              </div>
+              {freeGift.claimed ? <p className="mt-2 text-xs font-medium text-emerald-700">Free gift added to your cart.</p>
+                : freeGift.eligible ? <button onClick={onClaimGift} className="mt-3 w-full rounded-full bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">Claim free gift</button>
+                : <p className="mt-2 text-xs text-amber-800">Add {formatINR(freeGift.remaining || 0)} more to claim this gift.</p>}
+            </div>
+          )}
           <div className="mt-4 space-y-2.5 text-sm text-muted">
             <div className="flex justify-between"><span>Items subtotal</span><span>{formatINR(Math.max(0, Number(totals.subtotal || 0) - Number(totals.giftWrapFee || 0)))}</span></div>
             {Number(totals.giftWrapFee || 0) > 0 && <div className="flex justify-between"><span>Gift wrap</span><span>{formatINR(totals.giftWrapFee)}</span></div>}

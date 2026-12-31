@@ -76,6 +76,11 @@ export const removeCartCoupon = createAsyncThunk('cart/removeCoupon', async (_, 
   try { return (await api.delete('/cart/coupon')).data; } catch (e) { return rejectWithValue(e.response?.data?.message); }
 });
 
+export const claimFreeGift = createAsyncThunk('cart/claimFreeGift', async (_, { getState, rejectWithValue }) => {
+  if (!asUser(getState)) return rejectWithValue('Sign in to claim the free gift');
+  try { return (await api.post('/cart/free-gift/claim')).data; } catch (e) { return rejectWithValue(e.response?.data?.message || 'Could not claim free gift'); }
+});
+
 export const clearCart = createAsyncThunk('cart/clear', async (_, { getState, rejectWithValue }) => {
   if (!asUser(getState)) { clearGuestCart(); return { data: { cart: { items: [] }, totals: calcGuestTotals([]) } }; }
   try { return (await api.delete('/cart')).data; } catch (e) { return rejectWithValue(e.response?.data?.message); }
@@ -104,11 +109,11 @@ export const mergeGuestCart = createAsyncThunk('cart/mergeGuest', async (_, { ge
 
 const slice = createSlice({
   name: 'cart',
-  initialState: { cart: null, totals: { subtotal: 0, discount: 0, shipping: 0, total: 0, couponCode: '' }, status: 'idle', error: null },
-  reducers: { resetCart: (s) => { s.cart = null; s.totals = { subtotal: 0, discount: 0, shipping: 0, total: 0, couponCode: '' }; s.status = 'idle'; } },
+  initialState: { cart: null, totals: { subtotal: 0, discount: 0, shipping: 0, total: 0, couponCode: '' }, freeGift: null, status: 'idle', error: null },
+  reducers: { resetCart: (s) => { s.cart = null; s.totals = { subtotal: 0, discount: 0, shipping: 0, total: 0, couponCode: '' }; s.freeGift = null; s.status = 'idle'; } },
   extraReducers: (b) => {
-    [fetchCart, addToCart, updateCartItem, removeCartItem, applyCartCoupon, removeCartCoupon, clearCart, mergeGuestCart].forEach((th) => {
-      b.addCase(th.fulfilled, (s, a) => { const d = pick(a.payload); s.cart = d?.cart || null; s.totals = d?.totals || s.totals; s.status = 'succeeded'; s.error = null; });
+    [fetchCart, addToCart, updateCartItem, removeCartItem, applyCartCoupon, removeCartCoupon, claimFreeGift, clearCart, mergeGuestCart].forEach((th) => {
+      b.addCase(th.fulfilled, (s, a) => { const d = pick(a.payload); s.cart = d?.cart || null; s.totals = d?.totals || s.totals; s.freeGift = d?.freeGift ?? s.freeGift; s.status = 'succeeded'; s.error = null; });
       b.addCase(th.rejected, (s, a) => { s.status = 'failed'; s.error = a.payload; });
       b.addCase(th.pending, (s) => { s.status = 'loading'; });
     });

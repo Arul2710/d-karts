@@ -98,6 +98,7 @@ export default function AdminSettings() {
             </div>
           )}
         </div>
+
         <div className="rounded-2xl border border-line bg-surface p-5 shadow-card flex flex-col justify-between">
           <div><p className="font-heading text-xl text-ink">Save Changes</p><p className="mt-1 text-sm text-muted">Updates apply to store configuration used by admin and checkout flows.</p></div>
           <Button onClick={save} disabled={saving} className="mt-6 w-full sm:w-auto"><Save size={16} />{saving ? 'Saving...' : 'Save Settings'}</Button>

@@ -19,8 +19,9 @@ const { calculateDelivery } = require('../utils/deliveryPricing');
 const GIFT_WRAP_FEE = 30;
 const itemUnitPrice = (item) => unitPrice(item?.product, item?.color);
 const calcTotals = (items, coupon = null, shipping = 0) => {
-  const itemsSubtotal = items.reduce((s, i) => s + itemUnitPrice(i) * i.quantity, 0);
-  const giftWrapFee = items.reduce((s, i) => s + (i.giftWrap ? GIFT_WRAP_FEE * i.quantity : 0), 0);
+  const paid = (items || []).filter((i) => !i.isFreeGift);
+  const itemsSubtotal = paid.reduce((s, i) => s + unitPrice(i.product, i.color) * i.quantity, 0);
+  const giftWrapFee = paid.reduce((s, i) => s + (i.giftWrap ? GIFT_WRAP_FEE * i.quantity : 0), 0);
   const subtotal = itemsSubtotal + giftWrapFee;
   let discount = 0;
   if (coupon) {
@@ -119,12 +120,16 @@ const getCartAndTotals = async (userId, buyNowItem, state, includeDelivery = tru
   }
   const cart = await Cart.findOne({ user: userId }).populate('items.product').populate('coupon');
   if (!cart || cart.items.length === 0) throw new ApiError(400, 'Cart is empty');
-  for (const item of cart.items) {
+  const { changed } = await syncCartFreeGift(cart);
+  if (changed) await cart.save();
+  const populated = await Cart.findById(cart._id).populate('items.product').populate('coupon');
+  if (!populated || populated.items.length === 0) throw new ApiError(400, 'Cart is empty');
+  for (const item of populated.items) {
     if (!item.product || !item.product.isActive) throw new ApiError(400, 'A cart item is unavailable');
     if (availableStock(item.product) < item.quantity) throw new ApiError(400, `Insufficient stock for ${item.product.name}`);
   }
-  const delivery = includeDelivery ? await calculateDelivery(state, calcTotals(cart.items).subtotal) : null;
-  return { cart, totals: calcTotals(cart.items, cart.coupon, delivery?.charge || 0), mode: 'cart', delivery };
+  const delivery = includeDelivery ? await calculateDelivery(state, calcTotals(populated.items).subtotal) : null;
+  return { cart: populated, totals: calcTotals(populated.items, populated.coupon, delivery?.charge || 0), mode: 'cart', delivery };
 };
 
 const reserveStock = async (cart, req) => {
@@ -150,8 +155,8 @@ const reserveStock = async (cart, req) => {
 
 const buildOrderItems = (cart) => cart.items.map((i) => ({
   product: i.product._id, name: i.product.name, sku: i.product.sku || '', image: i.product.images?.[0]?.url || '',
-  price: unitPrice(i.product, i.color), quantity: i.quantity, color: i.color || '',
-  personalization: (i.personalization && typeof i.personalization.entries === 'function') ? Object.fromEntries(i.personalization.entries()) : (Array.isArray(i.personalization) ? Object.fromEntries(i.personalization) : (i.personalization && typeof i.personalization === 'object' ? i.personalization : {})), giftWrap: i.giftWrap, greetingCard: i.greetingCard, message: i.message || '',
+  price: i.isFreeGift ? 0 : unitPrice(i.product, i.color), quantity: i.quantity, color: i.color || '',
+  personalization: (i.personalization && typeof i.personalization.entries === 'function') ? Object.fromEntries(i.personalization.entries()) : (Array.isArray(i.personalization) ? Object.fromEntries(i.personalization) : (i.personalization && typeof i.personalization === 'object' ? i.personalization : {})), giftWrap: !!i.giftWrap, greetingCard: !!i.greetingCard, message: i.message || '', isFreeGift: !!i.isFreeGift,
 }));
 
 const finalizeOrder = async ({ req, userId, cart, totals, address, deliveryMethod, notes, customer, status, paymentStatus, historyNote, payment, statusHistory = [], mode = 'cart', couponMobile = '', delivery }) => {

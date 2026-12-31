@@ -5,6 +5,12 @@ const schema = new mongoose.Schema({
   logo: String, contactEmail: String, contactPhone: String, address: String, currency: { type: String, default: 'INR' },
   socialLinks: { instagram: String, facebook: String, youtube: String },
   shipping: { standardFee: { type: Number, default: 0 }, freeAbove: { type: Number, default: 999 }, estimatedDelivery: { type: String, default: '3-5 business days' } },
+  freeGift: {
+    enabled: { type: Boolean, default: false },
+    minCartValue: { type: Number, default: 0 },
+    product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', default: null },
+    message: { type: String, default: '' },
+  },
   taxPercent: { type: Number, default: 0 },
   payment: { razorpayEnabled: { type: Boolean, default: false }, methods: { type: [String], default: ['razorpay'] } },
   notifications: {

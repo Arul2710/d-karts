@@ -12,6 +12,7 @@ const orderItemSchema = new mongoose.Schema({
   giftWrap: Boolean,
   greetingCard: Boolean,
   message: String,
+  isFreeGift: { type: Boolean, default: false },
 }, { _id: false });
 
 const orderSchema = new mongoose.Schema({

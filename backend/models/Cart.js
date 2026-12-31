@@ -8,6 +8,7 @@ const cartItemSchema = new mongoose.Schema({
   giftWrap: { type: Boolean, default: false },
   greetingCard: { type: Boolean, default: false },
   message: { type: String, default: '' },
+  isFreeGift: { type: Boolean, default: false },
 }, { _id: true });
 
 const cartSchema = new mongoose.Schema({

@@ -8,5 +8,6 @@ router.patch('/items/:itemId', ctrl.updateItem);
 router.delete('/items/:itemId', ctrl.removeItem);
 router.post('/coupon', ctrl.applyCoupon);
 router.delete('/coupon', ctrl.removeCoupon);
+router.post('/free-gift/claim', ctrl.claimFreeGift);
 router.delete('/', ctrl.clearCart);
 module.exports = router;

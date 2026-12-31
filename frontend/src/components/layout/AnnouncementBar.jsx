@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Gift, Sparkles, Truck } from 'lucide-react';
+import { Gift, Sparkles } from 'lucide-react';
 
 const messages = [
   { icon: Sparkles, text: 'Make Every Moment Special - Shop Thoughtful Gifts' },
-  { icon: Truck, text: 'Free Delivery on Orders Above ₹999' },
   { icon: Gift, text: 'Personalised Gifts, Made With Love' },
   { icon: Sparkles, text: 'Exclusive Offers - Discover Something Special' },
 ];

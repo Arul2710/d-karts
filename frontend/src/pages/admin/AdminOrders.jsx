@@ -16,7 +16,7 @@ const statusTone = (s) => {
   return 'bg-sky-50 text-sky-700';
 };
 
-const SHOP = { name: 'D-KartS', phone: '+91 98765 43210', email: 'care@dkarts.com', address: businessAddress };
+const SHOP = { name: 'D-KartS', phone: '+91 98765 43210', email: 'dkartsdks@gmail.com', address: businessAddress };
 const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const printOrderSlip = (o) => {
   if (!o) return;

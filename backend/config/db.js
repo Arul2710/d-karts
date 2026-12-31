@@ -50,9 +50,15 @@ function useAtlasSrvUri(uri) {
   return `mongodb+srv://${credentials}${srvHost}/${database}${query ? `?${query}` : ''}`;
 }
 
-async function connectDB() {
+async function connectDB(options = {}) {
   attachConnectionListeners();
+  const requestedDbName = typeof options.dbName === 'string' && options.dbName.trim() ? options.dbName.trim() : undefined;
+
   if (mongoose.connection.readyState === 1) {
+    const currentDb = mongoose.connection.name || '';
+    if (requestedDbName && currentDb !== requestedDbName) {
+      throw new Error(`MongoDB already connected to a different database (${currentDb || 'unknown'}).`);
+    }
     console.log(`[mongo] already connected (readyState=${mongoose.connection.readyState})`);
     return mongoose.connection;
   }
@@ -66,19 +72,23 @@ async function connectDB() {
   console.log('MongoDB URI configured:', Boolean(configuredUri));
   console.log('MongoDB URI protocol:', configuredUri.split('://')[0] || 'unknown');
   console.log('MongoDB URI contains database:', dbName ? 'yes' : 'no');
+  if (requestedDbName) console.log(`MongoDB target database override requested: ${requestedDbName}`);
   console.log(`[mongo] connecting (readyState=${mongoose.connection.readyState})`);
-  if (!dbName) console.warn('MongoDB URI is missing a database name. Example: ...mongodb.net/dks_gifts?...');
+  if (!dbName && !requestedDbName) console.warn('MongoDB URI is missing a database name. Example: ...mongodb.net/dks_gifts?...');
   const uri = useAtlasSrvUri(configuredUri);
   if (uri !== configuredUri) {
     console.warn(`Converted legacy Atlas seedlist to SRV URI: ${redactMongoUri(uri)}`);
   }
 
+  const connectOptions = {
+    serverSelectionTimeoutMS: 15000,
+    connectTimeoutMS: 15000,
+    family: 4,
+  };
+  if (requestedDbName) connectOptions.dbName = requestedDbName;
+
   try {
-    await mongoose.connect(uri, {
-      serverSelectionTimeoutMS: 15000,
-      connectTimeoutMS: 15000,
-      family: 4,
-    });
+    await mongoose.connect(uri, connectOptions);
     console.log(`[mongo] initial connection established (readyState=${mongoose.connection.readyState})`);
     return mongoose.connection;
   } catch (err) {
@@ -88,11 +98,7 @@ async function connectDB() {
     if (uri !== configuredUri && err?.code === 'ECONNREFUSED' && err?.syscall === 'querySrv') {
       console.warn('Atlas SRV DNS lookup was refused; retrying the configured seedlist URI.');
       try {
-        await mongoose.connect(configuredUri, {
-          serverSelectionTimeoutMS: 15000,
-          connectTimeoutMS: 15000,
-          family: 4,
-        });
+        await mongoose.connect(configuredUri, connectOptions);
         console.log(`[mongo] initial connection established using configured seedlist URI (readyState=${mongoose.connection.readyState})`);
         return mongoose.connection;
       } catch (fallbackError) {

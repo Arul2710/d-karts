@@ -58,7 +58,7 @@ export default function Footer() {
             <ul className="mt-5 space-y-3 text-sm text-white/70">
               <li><a href={`https://maps.google.com/?q=${encodeURIComponent(businessAddress)}`} target="_blank" rel="noreferrer" className="group flex gap-3 transition hover:text-white"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/10 text-accent transition group-hover:bg-accent/15"><MapPin size={16} /></span><span>{businessAddress}</span></a></li>
               <li><a href="tel:+919876543210" className="group flex gap-3 transition hover:text-white"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/10 text-accent transition group-hover:bg-accent/15"><Phone size={16} /></span><span className="pt-1.5">+91 98765 43210</span></a></li>
-              <li><a href="mailto:care@dkarts.com" className="group flex gap-3 transition hover:text-white"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/10 text-accent transition group-hover:bg-accent/15"><Mail size={16} /></span><span className="pt-1.5">care@dkarts.com</span></a></li>
+              <li><a href="mailto:dkartsdks@gmail.com" className="group flex gap-3 transition hover:text-white"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/10 text-accent transition group-hover:bg-accent/15"><Mail size={16} /></span><span className="pt-1.5">dkartsdks@gmail.com</span></a></li>
             </ul>
           </div>
         </div>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+﻿import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Check, ChevronDown, ChevronUp, Filter, Search, SlidersHorizontal, Tag, X } from 'lucide-react';
 import ProductCard from '../components/product/ProductCard';
@@ -72,8 +72,8 @@ export default function ShopPage() {
     active.collection && { key:'collection', label: collectionLabel },
     active.recipient && { key:'recipient', label: String(active.recipient).replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) },
     active.occasion && { key:'occasion', label:active.occasion },
-    (active.minPrice || active.maxPrice) && { key:'price', label:`�,1${active.minPrice || 0} - �,1${active.maxPrice || 'Any'}` },
-    active.minRating && { key:'minRating', label:`${active.minRating}? & up` },
+    (active.minPrice || active.maxPrice) && { key:'price', label:`₹${active.minPrice || 0} - ₹${active.maxPrice || 'Any'}` },
+    active.minRating && { key:'minRating', label:`${active.minRating}★ & up` },
     active.availability && { key:'availability', label: active.availability === 'in-stock' ? 'In stock' : 'Out of stock' },
     active.sort && active.sort !== 'featured' && { key:'sort', label: active.sort.replace('-', ' ') },
   ].filter(Boolean);
@@ -176,7 +176,7 @@ export default function ShopPage() {
             <div className="xl:col-span-1">
               <label className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">Rating</label>
               <select value={draft.minRating} onChange={(e)=>update({minRating:e.target.value})} className={field}>
-                <option value="">Any</option><option value="4">4★+</option><option value="3">3★+</option>
+                <option value="">Any</option><option value="4">4★ & up</option><option value="3">3★ & up</option>
               </select>
             </div>
             <div className="flex gap-2 sm:col-span-2 xl:col-span-2">
@@ -204,4 +204,5 @@ export default function ShopPage() {
     </section>
   );
 }
+
 

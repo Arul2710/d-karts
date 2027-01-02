@@ -8,7 +8,7 @@ import aboutHeroBg from '../images/about/about_hero_bg.png';
 import ourStoryImage from '../images/about/Our_Story.png';
 import founderImage from '../images/about/karthick.png';
 import visionImage from '../images/hero_banner/shop.png';
-import martialImage from '../images/Category/Silambam & Martial Arts Accessories.png';
+import martialImage from '../images/about/silambam class.jpeg';
 import { businessAddress } from '../data/siteData';
 
 const ease = [0.22, 1, 0.36, 1];
@@ -253,41 +253,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="section-space relative overflow-hidden bg-[#fbf7ef] text-ink">
-        <div className="pointer-events-none absolute -right-24 top-0 h-80 w-80 rounded-full bg-accent/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-[#790D36]/[0.06] blur-3xl" />
-        <div className="container-premium relative grid gap-12 lg:grid-cols-[.95fr_1.05fr] lg:items-center">
-          <Reveal>
-            <p className="eyebrow">The Vision Behind DKARTS</p>
-            <h2 className="mt-3 font-heading text-4xl font-semibold sm:text-5xl">Bringing the World <span className="text-accent">Closer to You</span></h2>
-            <p className="mt-6 max-w-xl text-base leading-8 text-muted">My vision is simple:</p>
-            <p className="mt-4 border-l-2 border-accent/50 pl-4 font-heading text-2xl leading-snug text-ink sm:text-3xl">
-              &ldquo;Products available in different parts of the world should also be accessible to people here in India.&rdquo;
-            </p>
-            <p className="mt-6 max-w-xl text-base leading-8 text-muted">
-              Dkarts.online was created with the goal of discovering and bringing unique products, creative gifts, toys, accessories, and exciting finds closer to Indian customers.
-            </p>
-            <p className="mt-4 max-w-xl text-base leading-8 text-muted">
-              We want customers to experience something different every time they shop with us.
-            </p>
-            <div className="mt-8 inline-flex items-center gap-3 rounded-full border border-accent/25 bg-white px-5 py-3 shadow-card">
-              <span className="grid h-9 w-9 place-items-center rounded-full bg-accent/15 text-accent"><Globe size={16} /></span>
-              <span className="text-sm font-semibold tracking-wide text-ink">Discover Different. Experience Unique.</span>
-            </div>
-          </Reveal>
-          <Reveal delay={1}>
-            <div className="relative">
-              <div className="absolute -right-4 -top-4 h-24 w-24 rounded-full border border-accent/30" />
-              <img src={visionImage} alt="A premium product discovery and global shopping inspired visual" className="h-[420px] w-full rounded-[2rem] object-cover shadow-[0_25px_60px_rgba(23,20,17,0.16)] sm:h-[520px]" onError={handleImgError} />
-              <div className="absolute bottom-5 left-5 right-5 rounded-2xl border border-white/30 bg-white/90 p-5 backdrop-blur">
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Dkarts.online</p>
-                <p className="mt-2 text-sm leading-7 text-muted">Unique gifts, toys, accessories, and exciting finds &mdash; curated for Indian customers.</p>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
       <section className="section-space">
         <div className="container-premium grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
           <Reveal className="order-2 lg:order-1">
@@ -327,6 +292,41 @@ export default function AboutPage() {
               <div className="absolute -bottom-5 -right-2 rounded-2xl border border-accent/20 bg-[#3B091D] px-5 py-4 text-white shadow-soft sm:-right-5 sm:px-6">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#E6C57B]">AGASTYA SILAMBAM ACADEMY</p>
                 <p className="mt-2 font-heading text-lg sm:text-xl">Discipline. Confidence. Tradition.</p>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="section-space relative overflow-hidden bg-[#fbf7ef] text-ink">
+        <div className="pointer-events-none absolute -right-24 top-0 h-80 w-80 rounded-full bg-accent/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-[#790D36]/[0.06] blur-3xl" />
+        <div className="container-premium relative grid gap-12 lg:grid-cols-[.95fr_1.05fr] lg:items-center">
+          <Reveal>
+            <p className="eyebrow">The Vision Behind DKARTS</p>
+            <h2 className="mt-3 font-heading text-4xl font-semibold sm:text-5xl">Bringing the World <span className="text-accent">Closer to You</span></h2>
+            <p className="mt-6 max-w-xl text-base leading-8 text-muted">My vision is simple:</p>
+            <p className="mt-4 border-l-2 border-accent/50 pl-4 font-heading text-2xl leading-snug text-ink sm:text-3xl">
+              &ldquo;Products available in different parts of the world should also be accessible to people here in India.&rdquo;
+            </p>
+            <p className="mt-6 max-w-xl text-base leading-8 text-muted">
+              Dkarts.online was created with the goal of discovering and bringing unique products, creative gifts, toys, accessories, and exciting finds closer to Indian customers.
+            </p>
+            <p className="mt-4 max-w-xl text-base leading-8 text-muted">
+              We want customers to experience something different every time they shop with us.
+            </p>
+            <div className="mt-8 inline-flex items-center gap-3 rounded-full border border-accent/25 bg-white px-5 py-3 shadow-card">
+              <span className="grid h-9 w-9 place-items-center rounded-full bg-accent/15 text-accent"><Globe size={16} /></span>
+              <span className="text-sm font-semibold tracking-wide text-ink">Discover Different. Experience Unique.</span>
+            </div>
+          </Reveal>
+          <Reveal delay={1}>
+            <div className="relative">
+              <div className="absolute -right-4 -top-4 h-24 w-24 rounded-full border border-accent/30" />
+              <img src={visionImage} alt="A premium product discovery and global shopping inspired visual" className="h-[420px] w-full rounded-[2rem] object-cover shadow-[0_25px_60px_rgba(23,20,17,0.16)] sm:h-[520px]" onError={handleImgError} />
+              <div className="absolute bottom-5 left-5 right-5 rounded-2xl border border-white/30 bg-white/90 p-5 backdrop-blur">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Dkarts.online</p>
+                <p className="mt-2 text-sm leading-7 text-muted">Unique gifts, toys, accessories, and exciting finds &mdash; curated for Indian customers.</p>
               </div>
             </div>
           </Reveal>

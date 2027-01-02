@@ -1,0 +1,35 @@
+﻿      </section>
+
+      <section className="section-space">
+        <div className="container-premium grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+          <Reveal>
+            <div className="relative mx-auto w-full max-w-md">
+              <div className="absolute -inset-3 rounded-[2rem] border border-accent/25" />
+              <div className="absolute -bottom-5 -left-5 h-28 w-28 rounded-full bg-accent/10 blur-2xl" />
+              <div className="relative overflow-hidden rounded-[2rem] border border-line bg-white shadow-[0_25px_60px_rgba(23,20,17,0.14)]">
+                <img src={ourStoryImage} alt="Karthick Saran, Founder of DKS Enterprises and Dkarts.online" className="h-[420px] w-full object-cover object-center sm:h-[520px]" onError={handleImgError} />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#2b0817]/90 via-[#2b0817]/30 to-transparent p-6">
+                  <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#E6C57B]">Founder Portrait</p>
+                  <p className="mt-2 font-heading text-2xl text-white">Karthick Saran</p>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+          <Reveal delay={1}>
+            <p className="eyebrow">The Person Behind the Brand</p>
+            <h2 className="mt-3 font-heading text-4xl font-semibold leading-tight text-ink sm:text-5xl">Karthick <span className="text-accent">Saran</span></h2>
+            <p className="mt-4 text-base font-medium text-ink/80 sm:text-lg">Founder &ndash; DKS Enterprises &amp; Dkarts.online</p>
+            <p className="mt-6 border-l-2 border-accent/40 pl-4 font-heading text-2xl leading-snug text-ink sm:text-3xl">
+              From Engineering to Entrepreneurship &ndash; Driven by Passion, Inspired by Innovation.
+            </p>
+            <p className="mt-6 text-base leading-8 text-muted">
+              The vision behind Dkarts.online is shaped by real-world experience, discipline, and a passion for bringing something different to every customer.
+            </p>
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="section-space">
+        <div className="container-premium">
+          <Reveal className="mx-auto max-w-3xl text-center">
+            <p className="eyebrow">Education &amp; Professional Journey</p>

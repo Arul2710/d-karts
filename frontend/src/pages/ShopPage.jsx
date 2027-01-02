@@ -58,12 +58,21 @@ export default function ShopPage() {
   const remove = (key) => { const next = { ...active }; delete next[key]; setParams(next); };
 
   const categoryLabel = categories.find((c) => c.slug === active.category || c.name === active.category)?.name || active.category;
+  const collectionLabel = ({
+    'custom-hampers': 'Customised Gifts & Hampers',
+    'anime-collectibles': 'Anime Figures & Cosplay Collectibles',
+    'diecast-vehicles': 'Die cast and OG cars and bike',
+    'martial-arts': 'Silambam & Martial Arts Accessories',
+    'rc-toys': 'Toys & Remote Control',
+    premium: 'Premium Collection',
+  })[active.collection] || active.collection;
   const chips = [
     active.q && { key:'q', label:`Search: ${active.q}` },
     active.category && { key:'category', label: categoryLabel },
+    active.collection && { key:'collection', label: collectionLabel },
     active.recipient && { key:'recipient', label: String(active.recipient).replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) },
     active.occasion && { key:'occasion', label:active.occasion },
-    (active.minPrice || active.maxPrice) && { key:'price', label:`₹${active.minPrice || 0} - ₹${active.maxPrice || 'Any'}` },
+    (active.minPrice || active.maxPrice) && { key:'price', label:`�,1${active.minPrice || 0} - �,1${active.maxPrice || 'Any'}` },
     active.minRating && { key:'minRating', label:`${active.minRating}? & up` },
     active.availability && { key:'availability', label: active.availability === 'in-stock' ? 'In stock' : 'Out of stock' },
     active.sort && active.sort !== 'featured' && { key:'sort', label: active.sort.replace('-', ' ') },

@@ -13,12 +13,12 @@ import api from '../services/api';
 import homeHeroBg from '../images/hero_banner/hero1.png';
 import alternateHeroBg from '../images/hero_banner/hero2.png';
 import thirdHeroBg from '../images/hero_banner/hero3.png';
-import birthdayCategoryImage from '../images/Category/birthday.png';
-import anniversaryCategoryImage from '../images/Category/anniversary.png';
-import corporateCategoryImage from '../images/Category/corporate.png';
-import kidsCategoryImage from '../images/Category/kids.png';
-import weddingCategoryImage from '../images/Category/wedding.png';
-import personalizedCategoryImage from '../images/Category/Personalized.png';
+import giftsEveryOccasionImage from '../images/Category/Gifts for Every Occasion Gifts for Every Occasion.png';
+import customisedGiftsImage from '../images/Category/Customised Gifts & Hampers.png';
+import animeFiguresImage from '../images/Category/Anime Figures & Cosplay Collectibles.png';
+import diecastCarsImage from '../images/Category/Die cast and OG cars and bike.png';
+import silambamImage from '../images/Category/Silambam & Martial Arts Accessories.png';
+import toysRcImage from '../images/Category/Toys & Remote Control.png';
 import bulkOrdersBg from '../assets/bg.png';
 import { handleImgError } from '../utils/image';
 
@@ -156,12 +156,12 @@ export default function HomePage() {
   const [email, setEmail] = useState('');
   const [homeProducts, setHomeProducts] = useState([]);
   const productCats = [
-    { name: 'Birthday Gifts', slug: 'birthday-gifts', image: birthdayCategoryImage },
-    { name: 'Anniversary Gifts', slug: 'anniversary-gifts', image: anniversaryCategoryImage },
-    { name: 'Corporate Gifts', slug: 'corporate-gifts', image: corporateCategoryImage },
-    { name: 'Kids Gifts', slug: 'kids-gifts', image: kidsCategoryImage },
-    { name: 'Wedding Gifts', slug: 'wedding-gifts', image: weddingCategoryImage },
-    { name: 'Customizable Gifts', slug: 'customizable-gifts', image: personalizedCategoryImage },
+    { name: 'Gifts for Every Occasion', to: '/shop', image: giftsEveryOccasionImage },
+    { name: 'Customised Gifts & Hampers', to: '/shop?collection=custom-hampers', image: customisedGiftsImage },
+    { name: 'Anime Figures & Cosplay Collectibles', to: '/shop?collection=anime-collectibles', image: animeFiguresImage },
+    { name: 'Die cast and OG cars and bike', to: '/shop?collection=diecast-vehicles', image: diecastCarsImage },
+    { name: 'Silambam & Martial Arts Accessories', to: '/shop?collection=martial-arts', image: silambamImage },
+    { name: 'Toys & Remote Control', to: '/shop?collection=rc-toys', image: toysRcImage },
   ];
   const bestsellers = homeProducts.filter((p) => p.isBestseller).slice(0, 4);
   const newArrivals = homeProducts.filter((p) => p.isNew).slice(0, 4);
@@ -186,10 +186,10 @@ export default function HomePage() {
           <div className="mt-8 overflow-hidden md:hidden">
             <div className="flex w-max gap-3 pb-2 animate-[cat-scroll_28s_linear_infinite] hover:[animation-play-state:paused] motion-reduce:animate-none">
               {[...productCats, ...productCats].map((c, i) => (
-                <div key={`${c.slug}-${i}`} className="w-[42vw] min-w-[150px] max-w-[180px] shrink-0" aria-hidden={i >= productCats.length ? 'true' : undefined}>
-                  <Link to={`/shop?category=${encodeURIComponent(c.slug)}`} className="group block">
-                    <div className={`relative overflow-hidden rounded-2xl border border-[#D6AD58]/50 bg-white pt-3 shadow-card transition duration-300 ${c.slug === 'birthday-gifts' ? 'ring-1 ring-accent/30' : ''}`}>
-                      <img src={c.image} alt={i >= productCats.length ? '' : c.name} className="aspect-[4/4.5] h-full w-full object-cover transition duration-700 group-hover:scale-110" loading="lazy" onError={handleImgError} />
+                <div key={`${c.name}-${i}`} className="w-[42vw] min-w-[150px] max-w-[180px] shrink-0" aria-hidden={i >= productCats.length ? 'true' : undefined}>
+                  <Link to={c.to} className="group block">
+                    <div className={`relative aspect-square overflow-hidden rounded-2xl border border-[#D6AD58]/50 bg-white shadow-card transition duration-300 ${i % productCats.length === 0 ? 'ring-1 ring-accent/30' : ''}`}>
+                      <img src={c.image} alt={i >= productCats.length ? '' : c.name} className="h-full w-full object-cover object-center transition duration-700 group-hover:scale-110" loading="lazy" onError={handleImgError} />
                     </div>
                     <p className="mt-2 text-center text-sm font-medium text-ink">{c.name}</p>
                   </Link>
@@ -200,10 +200,10 @@ export default function HomePage() {
           </div>
           <div className="mt-8 hidden gap-4 md:grid md:grid-cols-3 lg:grid-cols-6">
               {productCats.map((c, i) => (
-                <Reveal key={c.slug} delay={i * 0.05}>
-                  <Link to={`/shop?category=${encodeURIComponent(c.slug)}`} className="group block">
-                    <div className={`relative overflow-hidden rounded-2xl border border-[#D6AD58]/50 bg-white pt-3 shadow-card transition duration-300 group-hover:-translate-y-1 group-hover:shadow-soft ${c.slug === 'birthday-gifts' ? 'ring-1 ring-accent/30' : ''}`}>
-                      <img src={c.image} alt={c.name} className="aspect-square h-full w-full object-cover transition duration-700 group-hover:scale-110" loading="lazy" onError={handleImgError} />
+                <Reveal key={c.name} delay={i * 0.05}>
+                  <Link to={c.to} className="group block">
+                    <div className={`relative aspect-square overflow-hidden rounded-2xl border border-[#D6AD58]/50 bg-white shadow-card transition duration-300 group-hover:-translate-y-1 group-hover:shadow-soft ${i === 0 ? 'ring-1 ring-accent/30' : ''}`}>
+                      <img src={c.image} alt={c.name} className="h-full w-full object-cover object-center transition duration-700 group-hover:scale-110" loading="lazy" onError={handleImgError} />
                     </div>
                     <p className="mt-3 text-center text-sm font-medium text-ink">{c.name}</p>
                   </Link>

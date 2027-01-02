@@ -3,6 +3,11 @@ import { Mail, MapPin, Package, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import api from '../../services/api';
 import logo from '../../assets/logo.png';
+import upiLogo from '../../assets/upi-logo.svg';
+import visaLogo from '../../assets/visa-logo.svg';
+import rupayLogo from '../../assets/rupay-logo.svg';
+import mastercardLogo from '../../assets/mastercard-logo.svg';
+import razorpayLogo from '../../assets/razorpay-logo.svg';
 import { handleImgError } from '../../utils/image';
 import { businessAddress } from '../../data/siteData';
 
@@ -63,13 +68,31 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-4 border-t border-white/10 pt-6 pb-[calc(5.25rem+env(safe-area-inset-bottom))] text-sm text-white/60 sm:flex-row sm:items-center sm:justify-between lg:pb-0">
-          <p>Ac 2026 D-KartS. All rights reserved.</p>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            <span className="inline-flex items-center gap-2"><Package size={14} className="text-accent" /> Crafted for thoughtful gifting</span>
-            <span className="hidden h-3.5 w-px bg-white/15 sm:block" />
-            <span>Chennai, India</span>
+        <div className="mt-10 border-t border-white/10 pt-6 pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:pb-0">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/45">Payment Methods</p>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                {[
+                  { src: upiLogo, alt: 'UPI', cls: 'h-4 sm:h-5' },
+                  { src: visaLogo, alt: 'Visa', cls: 'h-3 sm:h-4' },
+                  { src: rupayLogo, alt: 'RuPay', cls: 'h-4 sm:h-5' },
+                  { src: mastercardLogo, alt: 'Mastercard', cls: 'h-5 sm:h-6' },
+                  { src: razorpayLogo, alt: 'Razorpay', cls: 'h-4 sm:h-5' },
+                ].map((p) => (
+                  <div key={p.alt} className="inline-flex h-8 items-center rounded-md border border-white/10 bg-white px-2.5 shadow-sm">
+                    <img src={p.src} alt={p.alt} className={`${p.cls} w-auto object-contain`} loading="lazy" onError={handleImgError} />
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/60">
+              <span className="inline-flex items-center gap-2"><Package size={14} className="text-accent" /> Crafted for thoughtful gifting</span>
+              <span className="hidden h-3.5 w-px bg-white/15 sm:block" />
+              <span>Chennai, India</span>
+            </div>
           </div>
+          <p className="mt-5 text-sm text-white/50">Ac 2026 D-KartS. All rights reserved.</p>
         </div>
       </div>
     </footer>

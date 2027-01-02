@@ -1,0 +1,32 @@
+﻿            </div>
+          </Reveal>
+          <Reveal delay={1}>
+            <p className="eyebrow">Entrepreneurial Journey</p>
+            <h2 className="mt-3 font-heading text-4xl font-semibold leading-tight text-ink sm:text-5xl">From Professional Career to <span className="text-accent">Entrepreneurship</span></h2>
+            <p className="mt-6 text-base leading-8 text-muted sm:text-lg">
+              After gaining six years of professional experience across the aviation and corporate sectors, I decided to pursue my entrepreneurial vision.
+            </p>
+            <p className="mt-5 border-l-2 border-accent/40 pl-4 text-base leading-8 text-muted">
+              I wanted to build a business that offered something different &ndash; unique, innovative, imported, and hard-to-find products.
+            </p>
+            <p className="mt-5 text-base leading-8 text-muted">
+              This vision led to the establishment of DKS Enterprises.
+            </p>
+            <div className="mt-8 grid gap-4 sm:grid-cols-2">
+              {['Unique products', 'Innovative finds', 'Imported selections', 'Hard-to-find collections'].map((item) => (
+                <div key={item} className="flex items-center gap-3 rounded-xl border border-line bg-white px-4 py-4 shadow-card transition hover:border-accent/30 hover:shadow-soft">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-accent/15 text-accent"><Sparkles size={14} /></span>
+                  <span className="text-sm font-medium text-ink">{item}</span>
+                </div>
+              ))}
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="section-space relative overflow-hidden bg-[#fbf7ef] text-ink">
+        <div className="pointer-events-none absolute -right-24 top-0 h-80 w-80 rounded-full bg-accent/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-[#790D36]/[0.06] blur-3xl" />
+        <div className="container-premium relative grid gap-12 lg:grid-cols-[.95fr_1.05fr] lg:items-center">
+          <Reveal>
+            <p className="eyebrow">The Vision Behind DKARTS</p>

@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { animate, motion, useInView, useMotionValue, useTransform } from 'framer-motion';
-import { ArrowRight, ChevronDown, Gift, Heart, MapPin, Package, ShieldCheck, Sparkles, Star, Truck } from 'lucide-react';
+import { ArrowRight, Briefcase, Building2, ChevronDown, Globe, GraduationCap, MapPin, Plane, Sparkles, Swords, Target } from 'lucide-react';
 import Button from '../components/common/Button';
 import { handleImgError } from '../utils/image';
 import aboutHeroBg from '../images/about/about_hero_bg.png';
 import ourStoryImage from '../images/about/Our_Story.png';
+import founderImage from '../images/about/karthick.png';
+import visionImage from '../images/hero_banner/shop.png';
+import martialImage from '../images/Category/Silambam & Martial Arts Accessories.png';
 import { businessAddress } from '../data/siteData';
 
 const ease = [0.22, 1, 0.36, 1];
@@ -21,13 +24,6 @@ function Reveal({ children, className = '', delay = 0 }) {
     </motion.div>
   );
 }
-
-const values = [
-  { icon: Heart, title: 'Thoughtful Curation', text: 'Every gift is selected for meaning, beauty, and the emotion it carries long after the moment.' },
-  { icon: Sparkles, title: 'Personal Touch', text: 'Custom details and refined finishing transform a beautiful gift into something unmistakably theirs.' },
-  { icon: Package, title: 'Premium Presentation', text: 'Elegant packaging and careful handling create an unboxing experience worth remembering.' },
-  { icon: ShieldCheck, title: 'Trusted Quality', text: 'We work with dependable makers and inspect every piece before it reaches your hands.' },
-];
 
 function AnimatedStatValue({ value }) {
   const ref = useRef(null);
@@ -51,25 +47,31 @@ function AnimatedStatValue({ value }) {
 }
 
 const stats = [
-  { icon: Gift, value: '10k+', label: 'Gifts Delivered' },
-  { icon: Star, value: '4.8/5', label: 'Customer Rating' },
-  { icon: Truck, value: '48hr', label: 'Fast Dispatch' },
-  { icon: ShieldCheck, value: '100%', label: 'Secure Checkout' },
+  { icon: GraduationCap, value: '1', label: 'Engineering Degree' },
+  { icon: Plane, value: '3+', label: 'Years in Aviation' },
+  { icon: Briefcase, value: '3+', label: 'Years in Corporate' },
+  { icon: Building2, value: '1', label: 'Vision-Driven Brand' },
 ];
 
-const promise = [
-  { icon: Gift, text: 'Curated collections designed for every occasion and recipient.' },
-  { icon: Package, text: 'Signature packaging that makes every unboxing feel special.' },
-  { icon: Truck, text: 'Reliable, careful delivery you can count on for important moments.' },
-  { icon: ShieldCheck, text: 'Secure shopping with responsive, human customer support.' },
+const journey = [
+  { icon: GraduationCap, title: 'B.E. Aeronautical Engineering', text: 'Built a strong technical foundation through a Bachelor of Engineering in Aeronautical Engineering.' },
+  { icon: Plane, title: 'Airport / Aviation Industry', text: '3 years of professional experience in the airport and aviation industry, learning precision, safety, and service excellence.' },
+  { icon: Briefcase, title: 'Corporate Sector', text: '3 years of experience in the corporate sector, shaping business understanding, operations, and customer-focused thinking.' },
+];
+
+const values = [
+  { icon: Globe, title: 'Global Discovery', text: 'We search for unique products, creative gifts, and exciting finds from around the world.' },
+  { icon: Sparkles, title: 'Something Different', text: 'Every collection is chosen to bring freshness, originality, and a memorable shopping experience.' },
+  { icon: Target, title: 'Customer Happiness', text: 'Our goal is to make every purchase feel special, thoughtful, and worth coming back for.' },
+  { icon: Building2, title: 'Trusted Growth', text: 'We are building Dkarts.online into a reliable destination for unique products in India.' },
 ];
 
 const faqs = [
-  { question: 'What can I find at D-KartS?', answer: 'Explore curated gifts for different occasions and recipients, including personalized gifts, hampers, and corporate gifting options.' },
-  { question: 'How do I personalize a gift?', answer: 'Choose a product marked for personalization and add your greeting message if available. After ordering, our team may ask you to share personalization details and reference photos through WhatsApp.' },
-  { question: 'Can I place a bulk or corporate gift order?', answer: 'Yes. Submit the Bulk Orders inquiry with your quantity, gifting needs, and delivery details. Bulk orders start at 25 units.' },
-  { question: 'Where can I track my order?', answer: 'Sign in to your account and open Your Orders to view order status and available tracking details.' },
-  { question: 'Where does D-KartS deliver?', answer: 'D-KartS offers pan-India delivery. Delivery availability and timing can vary by product and destination.' },
+  { question: 'What is Dkarts.online?', answer: 'Dkarts.online is a brand by DKS Enterprises created to bring unique, innovative, imported, and hard-to-find products closer to customers in India.' },
+  { question: 'What kind of products can I find here?', answer: 'You can discover creative gifts, toys, accessories, collectibles, and exciting finds curated to offer something different every time you shop.' },
+  { question: 'What is the vision behind Dkarts.online?', answer: 'The vision is simple: products available in different parts of the world should also be accessible to people here in India.' },
+  { question: 'Who founded Dkarts.online?', answer: 'Dkarts.online was founded by Karthick Saran, Founder of DKS Enterprises & Dkarts.online.' },
+  { question: 'Does the founder have a martial arts background?', answer: 'Yes. Karthick Saran is a Silambam Master, Fencing Master, and Founder/Master of AGASTYA SILAMBAM ACADEMY.' },
 ];
 
 export default function AboutPage() {
@@ -100,6 +102,7 @@ export default function AboutPage() {
           </motion.div>
         </div>
       </section>
+
 
       <section className="section-space">
         <div className="container-premium grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
@@ -134,14 +137,105 @@ export default function AboutPage() {
           </Reveal>
         </div>
       </section>
+      <section className="section-space">
+        <div className="container-premium">
+          <Reveal className="mx-auto max-w-3xl text-center">
+            <p className="eyebrow">Entrepreneurial Journey</p>
+            <h2 className="mt-3 font-heading text-4xl font-semibold leading-tight text-ink sm:text-5xl">From Professional Career to <span className="text-accent">Entrepreneurship</span></h2>
+            <p className="mt-6 text-base leading-8 text-muted sm:text-lg">
+              After gaining six years of professional experience across the aviation and corporate sectors, I decided to pursue my entrepreneurial vision.
+            </p>
+            <p className="mt-5 border-l-2 border-accent/40 pl-4 text-left text-base leading-8 text-muted sm:mx-auto sm:max-w-2xl">
+              I wanted to build a business that offered something different &ndash; unique, innovative, imported, and hard-to-find products.
+            </p>
+            <p className="mt-5 text-base leading-8 text-muted">
+              This vision led to the establishment of DKS Enterprises.
+            </p>
+          </Reveal>
+          <div className="mx-auto mt-8 grid max-w-4xl gap-4 sm:grid-cols-2">
+            {['Unique products', 'Innovative finds', 'Imported selections', 'Hard-to-find collections'].map((item) => (
+              <Reveal key={item}>
+                <div className="flex items-center gap-3 rounded-xl border border-line bg-white px-4 py-4 shadow-card transition hover:border-accent/30 hover:shadow-soft">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-accent/15 text-accent"><Sparkles size={14} /></span>
+                  <span className="text-sm font-medium text-ink">{item}</span>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
 
-      <section className="relative z-10 mt-8 sm:mt-12">
+      <section className="section-space">
+        <div className="container-premium grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+          <Reveal>
+            <div className="relative mx-auto w-full max-w-md">
+              <div className="absolute -inset-3 rounded-[2rem] border border-accent/25" />
+              <div className="absolute -bottom-5 -left-5 h-28 w-28 rounded-full bg-accent/10 blur-2xl" />
+              <div className="relative overflow-hidden rounded-[2rem] border border-line bg-white shadow-[0_25px_60px_rgba(23,20,17,0.14)]">
+                <img src={founderImage} alt="Karthick Saran, Founder of DKS Enterprises and Dkarts.online" className="h-[420px] w-full object-cover object-top sm:h-[520px]" onError={handleImgError} />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#2b0817]/90 via-[#2b0817]/30 to-transparent p-6">
+                  <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#E6C57B]">Founder Portrait</p>
+                  <p className="mt-2 font-heading text-2xl text-white">Karthick Saran</p>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+          <Reveal delay={1}>
+            <p className="eyebrow">The Person Behind the Brand</p>
+            <h2 className="mt-3 font-heading text-4xl font-semibold leading-tight text-ink sm:text-5xl">Karthick <span className="text-accent">Saran</span></h2>
+            <p className="mt-4 text-base font-medium text-ink/80 sm:text-lg">Founder &ndash; DKS Enterprises &amp; Dkarts.online</p>
+            <p className="mt-6 border-l-2 border-accent/40 pl-4 font-heading text-2xl leading-snug text-ink sm:text-3xl">
+              From Engineering to Entrepreneurship &ndash; Driven by Passion, Inspired by Innovation.
+            </p>
+            <p className="mt-6 text-base leading-8 text-muted">
+              The vision behind Dkarts.online is shaped by real-world experience, discipline, and a passion for bringing something different to every customer.
+            </p>
+          </Reveal>
+        </div>
+      </section>
+      <section className="section-space">
+        <div className="container-premium">
+          <Reveal className="mx-auto max-w-3xl text-center">
+            <p className="eyebrow">Education &amp; Professional Journey</p>
+            <h2 className="mt-3 font-heading text-4xl font-semibold leading-tight text-ink sm:text-5xl">The Foundation of <span className="text-accent">My Journey</span></h2>
+            <p className="mt-5 text-base leading-8 text-muted">A journey shaped by engineering discipline, aviation experience, and corporate learning &mdash; built step by step before entrepreneurship.</p>
+          </Reveal>
+          <div className="relative mt-12">
+            <div className="absolute left-6 top-0 hidden h-full w-px bg-gradient-to-b from-accent/50 via-accent/25 to-transparent md:left-1/2 md:block md:-translate-x-1/2" />
+            <div className="grid gap-6 md:gap-8">
+              {journey.map((item, i) => {
+                const Icon = item.icon;
+                const right = i % 2 === 1;
+                return (
+                  <Reveal key={item.title} delay={i * 0.08}>
+                    <div className={`relative md:flex md:items-center ${right ? 'md:justify-end' : 'md:justify-start'}`}>
+                      <div className="absolute left-6 top-8 hidden h-4 w-4 -translate-x-1/2 rounded-full border-4 border-white bg-accent shadow md:left-1/2 md:block" />
+                      <div className={`group rounded-[1.75rem] border border-line bg-white p-7 shadow-card transition duration-300 hover:-translate-y-1 hover:border-accent/30 hover:shadow-soft md:w-[calc(50%-2rem)] ${right ? 'md:ml-auto' : ''}`}>
+                        <div className="flex items-start gap-4">
+                          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-accent/10 text-accent transition duration-300 group-hover:bg-accent group-hover:text-ink"><Icon size={22} /></span>
+                          <div>
+                            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Milestone {i + 1}</p>
+                            <h3 className="mt-2 font-heading text-2xl text-ink">{item.title}</h3>
+                            <p className="mt-3 text-sm leading-7 text-muted">{item.text}</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </Reveal>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="relative z-10 mt-4 sm:mt-8">
         <div className="container-premium">
           <div className="relative overflow-hidden rounded-[2rem] border border-[#D6AD58]/50 bg-[linear-gradient(125deg,#3B091D_0%,#790D36_52%,#4B0A25_100%)] p-3 shadow-[0_24px_70px_rgba(64,8,32,0.22)] sm:p-5 lg:p-6">
             <div className="pointer-events-none absolute -right-16 -top-28 h-64 w-64 rounded-full border border-[#E6C57B]/20" />
             <div className="pointer-events-none absolute -bottom-32 left-[24%] h-64 w-64 rounded-full bg-[#D6AD58]/[0.07] blur-3xl" />
             <div className="relative mb-1 flex items-center justify-center gap-3 pb-2 pt-2 sm:mb-2 sm:pb-3">
-              <span className="h-px w-8 bg-[#D6AD58]/70" /><p className="text-[9px] font-semibold uppercase tracking-[0.28em] text-[#E6C57B] sm:text-[10px]">The D-KartS Promise</p><span className="h-px w-8 bg-[#D6AD58]/70" />
+              <span className="h-px w-8 bg-[#D6AD58]/70" /><p className="text-[9px] font-semibold uppercase tracking-[0.28em] text-[#E6C57B] sm:text-[10px]">Experience at a Glance</p><span className="h-px w-8 bg-[#D6AD58]/70" />
             </div>
             <div className="relative grid grid-cols-2 lg:grid-cols-4">
               {stats.map((s, i) => { const Icon = s.icon; return (
@@ -164,62 +258,93 @@ export default function AboutPage() {
         <div className="pointer-events-none absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-[#790D36]/[0.06] blur-3xl" />
         <div className="container-premium relative grid gap-12 lg:grid-cols-[.95fr_1.05fr] lg:items-center">
           <Reveal>
-            <p className="eyebrow">Our Promise</p>
-            <h2 className="mt-3 font-heading text-4xl font-semibold sm:text-5xl">Premium gifts, delivered with <span className="text-accent">heart.</span></h2>
-            <p className="mt-6 max-w-xl text-base leading-8 text-muted">
-              Luxury is not just how a gift looks - it is how it makes someone feel. Our promise is to deliver that feeling with consistency, care, and elegance.
+            <p className="eyebrow">The Vision Behind DKARTS</p>
+            <h2 className="mt-3 font-heading text-4xl font-semibold sm:text-5xl">Bringing the World <span className="text-accent">Closer to You</span></h2>
+            <p className="mt-6 max-w-xl text-base leading-8 text-muted">My vision is simple:</p>
+            <p className="mt-4 border-l-2 border-accent/50 pl-4 font-heading text-2xl leading-snug text-ink sm:text-3xl">
+              &ldquo;Products available in different parts of the world should also be accessible to people here in India.&rdquo;
             </p>
-            <Button as={Link} to="/shop" className="mt-8 w-full bg-ink text-white hover:bg-accent hover:text-ink sm:w-auto">Shop the Collection</Button>
+            <p className="mt-6 max-w-xl text-base leading-8 text-muted">
+              Dkarts.online was created with the goal of discovering and bringing unique products, creative gifts, toys, accessories, and exciting finds closer to Indian customers.
+            </p>
+            <p className="mt-4 max-w-xl text-base leading-8 text-muted">
+              We want customers to experience something different every time they shop with us.
+            </p>
+            <div className="mt-8 inline-flex items-center gap-3 rounded-full border border-accent/25 bg-white px-5 py-3 shadow-card">
+              <span className="grid h-9 w-9 place-items-center rounded-full bg-accent/15 text-accent"><Globe size={16} /></span>
+              <span className="text-sm font-semibold tracking-wide text-ink">Discover Different. Experience Unique.</span>
+            </div>
           </Reveal>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {promise.map((item, i) => {
-              const Icon = item.icon;
-              return (
-                <Reveal key={item.text} delay={i * 0.6}>
-                  <motion.div whileHover={{ y: -6, borderColor: 'rgba(212,175,55,0.55)' }} className="h-full rounded-2xl border border-accent/20 bg-white/80 p-6 shadow-[0_12px_35px_rgba(64,8,32,0.07)] transition duration-300">
-                    <div className="inline-flex rounded-xl bg-accent/15 p-3 text-accent"><Icon size={20} /></div>
-                    <p className="mt-4 text-sm leading-7 text-muted sm:text-base">{item.text}</p>
-                  </motion.div>
-                </Reveal>
-              );
-            })}
-          </div>
+          <Reveal delay={1}>
+            <div className="relative">
+              <div className="absolute -right-4 -top-4 h-24 w-24 rounded-full border border-accent/30" />
+              <img src={visionImage} alt="A premium product discovery and global shopping inspired visual" className="h-[420px] w-full rounded-[2rem] object-cover shadow-[0_25px_60px_rgba(23,20,17,0.16)] sm:h-[520px]" onError={handleImgError} />
+              <div className="absolute bottom-5 left-5 right-5 rounded-2xl border border-white/30 bg-white/90 p-5 backdrop-blur">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Dkarts.online</p>
+                <p className="mt-2 text-sm leading-7 text-muted">Unique gifts, toys, accessories, and exciting finds &mdash; curated for Indian customers.</p>
+              </div>
+            </div>
+          </Reveal>
         </div>
       </section>
 
       <section className="section-space">
-        <div className="container-premium">
-          <Reveal className="mx-auto max-w-2xl text-center">
-            <p className="eyebrow">FAQs</p>
-            <h2 className="mt-3 font-heading text-4xl font-semibold text-ink sm:text-5xl">A few helpful answers.</h2>
-            <p className="mt-4 text-sm leading-7 text-muted sm:text-base">Quick details about shopping, personalization, and gifting with D-KartS.</p>
+        <div className="container-premium grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+          <Reveal className="order-2 lg:order-1">
+            <p className="eyebrow">Beyond Business &ndash; Martial Arts</p>
+            <h2 className="mt-3 font-heading text-4xl font-semibold leading-tight text-ink sm:text-5xl">Discipline Beyond <span className="text-accent">Business</span></h2>
+            <p className="mt-6 text-base leading-8 text-muted sm:text-lg">
+              Apart from entrepreneurship, I am passionate about martial arts.
+            </p>
+            <div className="mt-8 space-y-4">
+              {[
+                { icon: Swords, title: 'Silambam Master', text: 'Practicing and teaching the traditional martial art of Silambam with dedication and respect for its heritage.' },
+                { icon: Target, title: 'Fencing Master', text: 'Bringing focus, precision, and competitive spirit through the art of fencing.' },
+                { icon: Building2, title: 'Founder / Master – AGASTYA SILAMBAM ACADEMY', text: 'Leading AGASTYA SILAMBAM ACADEMY to nurture confidence, discipline, and personal development.' },
+              ].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div key={item.title} className="flex items-start gap-4 rounded-2xl border border-line bg-white p-5 shadow-card transition hover:border-accent/30 hover:shadow-soft">
+                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-accent/10 text-accent"><Icon size={20} /></span>
+                    <div>
+                      <h3 className="font-heading text-xl text-ink">{item.title}</h3>
+                      <p className="mt-2 text-sm leading-7 text-muted">{item.text}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <p className="mt-7 border-l-2 border-accent/40 pl-4 text-sm leading-7 text-muted sm:text-base">
+              My involvement in martial arts reflects my commitment to discipline, confidence, dedication, traditional knowledge, and personal development.
+            </p>
           </Reveal>
-          <div className="mx-auto mt-9 max-w-3xl space-y-3">
-            {faqs.map((faq) => (
-              <details key={faq.question} className="group rounded-2xl border border-line bg-white px-5 py-4 shadow-card open:border-accent/35 sm:px-6">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-ink [&::-webkit-details-marker]:hidden">
-                  {faq.question}
-                  <ChevronDown size={18} className="shrink-0 text-accent transition-transform group-open:rotate-180" />
-                </summary>
-                <p className="mt-3 pr-7 text-sm leading-6 text-muted">{faq.answer}</p>
-              </details>
-            ))}
-          </div>
+          <Reveal delay={1} className="order-1 lg:order-2">
+            <div className="relative">
+              <div className="absolute -left-5 -top-5 h-28 w-28 rounded-full border border-accent/30" />
+              <div className="overflow-hidden rounded-[2rem] border border-line bg-white shadow-[0_25px_60px_rgba(23,20,17,0.16)]">
+                <img src={martialImage} alt="Silambam and martial arts training" className="h-[420px] w-full object-cover object-center sm:h-[560px]" onError={handleImgError} />
+              </div>
+              <div className="absolute -bottom-5 -right-2 rounded-2xl border border-accent/20 bg-[#3B091D] px-5 py-4 text-white shadow-soft sm:-right-5 sm:px-6">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#E6C57B]">AGASTYA SILAMBAM ACADEMY</p>
+                <p className="mt-2 font-heading text-lg sm:text-xl">Discipline. Confidence. Tradition.</p>
+              </div>
+            </div>
+          </Reveal>
         </div>
       </section>
 
       <section className="section-space bg-surface/30">
         <div className="container-premium">
           <Reveal className="mx-auto max-w-2xl text-center">
-            <p className="eyebrow">Our Values</p>
-            <h2 className="mt-3 font-heading text-4xl font-semibold text-ink sm:text-5xl">The art behind every gift.</h2>
-            <p className="mt-5 text-base leading-8 text-muted">The principles that shape every collection we curate and every order we deliver.</p>
+            <p className="eyebrow">What Drives Dkarts</p>
+            <h2 className="mt-3 font-heading text-4xl font-semibold text-ink sm:text-5xl">Built to bring something new.</h2>
+            <p className="mt-5 text-base leading-8 text-muted">The values behind the products we discover and the experience we create for every customer.</p>
           </Reveal>
           <div className="mt-12 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
             {values.map((v, i) => {
               const Icon = v.icon;
               return (
-                <Reveal key={v.title} delay={i * 0.6}>
+                <Reveal key={v.title} delay={i * 0.06}>
                   <motion.div whileHover={{ y: -8 }} transition={{ type: 'spring', stiffness: 260, damping: 22 }} className="group h-full rounded-[1.75rem] border border-line bg-white p-7 shadow-card transition duration-300 hover:border-accent/30 hover:shadow-soft">
                     <div className="inline-flex rounded-2xl bg-accent/10 p-3.5 text-accent transition duration-300 group-hover:bg-accent group-hover:text-ink">
                       <Icon size={22} />
@@ -235,7 +360,62 @@ export default function AboutPage() {
         </div>
       </section>
 
+      <section className="section-space">
+        <div className="container-premium">
+          <Reveal>
+            <div className="relative mx-auto max-w-5xl overflow-hidden rounded-[2rem] border border-[#D6AD58]/45 bg-[linear-gradient(120deg,#3B091D_0%,#790D36_54%,#4B0A25_100%)] px-6 py-10 text-center text-white shadow-[0_24px_70px_rgba(64,8,32,0.18)] sm:px-10 sm:py-14">
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(230,197,123,0.24),transparent_55%)]" />
+              <div className="absolute -left-20 top-1/2 h-56 w-56 -translate-y-1/2 rounded-full border border-[#E6C57B]/20" />
+              <div className="absolute -right-20 top-1/2 h-56 w-56 -translate-y-1/2 rounded-full border border-[#E6C57B]/20" />
+              <div className="absolute left-1/2 top-0 h-px w-2/3 -translate-x-1/2 bg-gradient-to-r from-transparent via-[#E6C57B]/70 to-transparent" />
+              <div className="relative mx-auto max-w-3xl">
+                <p className="eyebrow !text-[#E6C57B]">Future Vision</p>
+                <h2 className="mt-4 font-heading text-3xl font-semibold leading-tight sm:text-4xl lg:text-5xl">Building Something <span className="text-[#E6C57B]">Beyond Ordinary</span></h2>
+                <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-white/82 sm:text-base sm:leading-8">
+                  My goal is to develop Dkarts.online into a trusted destination for unique and exciting products from around the world.
+                </p>
+                <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-white/82 sm:text-base sm:leading-8">
+                  I believe in continuous innovation, exploring new opportunities, and creating a shopping experience that brings happiness to customers.
+                </p>
+                <div className="mx-auto mt-8 max-w-2xl rounded-2xl border border-[#E6C57B]/25 bg-white/[0.06] px-6 py-6">
+                  <p className="font-heading text-xl leading-relaxed text-white sm:text-2xl">&ldquo;This is not just about selling products. It&rsquo;s about bringing the world a little closer to home.&rdquo;</p>
+                  <div className="mt-5 h-px w-16 bg-[#D6AD58]/60 mx-auto" />
+                  <p className="mt-4 text-sm font-semibold tracking-wide text-[#E6C57B]">Karthick Saran</p>
+                  <p className="mt-1 text-xs uppercase tracking-[0.18em] text-white/70">Founder &ndash; DKS Enterprises &amp; Dkarts.online</p>
+                </div>
+                <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
+                  <Button as={Link} to="/shop" className="w-full !bg-[#E6C57B] !text-[#30201C] hover:!bg-white sm:w-auto">Explore the Collection <ArrowRight size={16} /></Button>
+                  <Button as={Link} to="/contact" variant="secondary" className="w-full border-[#E6C57B]/50 bg-white/[0.06] text-white hover:bg-white hover:text-ink sm:w-auto">Get in Touch</Button>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
       <section className="section-space bg-[#fbf7ef]">
+        <div className="container-premium">
+          <Reveal className="mx-auto max-w-2xl text-center">
+            <p className="eyebrow">FAQs</p>
+            <h2 className="mt-3 font-heading text-4xl font-semibold text-ink sm:text-5xl">A few helpful answers.</h2>
+            <p className="mt-4 text-sm leading-7 text-muted sm:text-base">Quick details about Dkarts.online, our vision, and the founder behind the brand.</p>
+          </Reveal>
+          <div className="mx-auto mt-9 max-w-3xl space-y-3">
+            {faqs.map((faq) => (
+              <details key={faq.question} className="group rounded-2xl border border-line bg-white px-5 py-4 shadow-card open:border-accent/35 sm:px-6">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-ink [&::-webkit-details-marker]:hidden">
+                  {faq.question}
+                  <ChevronDown size={18} className="shrink-0 text-accent transition-transform group-open:rotate-180" />
+                </summary>
+                <p className="mt-3 pr-7 text-sm leading-6 text-muted">{faq.answer}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+
+      <section className="section-space">
         <div className="container-premium grid gap-6 md:grid-cols-[0.8fr_1.2fr] md:items-center">
           <div>
             <p className="eyebrow">Find Us</p>
@@ -246,30 +426,6 @@ export default function AboutPage() {
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-accent/15 text-accent"><MapPin size={22} /></span>
             <span><span className="block text-xs font-semibold uppercase tracking-[0.18em] text-accent">D-KartS Address</span><span className="mt-2 block text-sm leading-6 text-ink sm:text-base">{businessAddress}</span><span className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-accent">Get directions <ArrowRight size={15} className="transition group-hover:translate-x-1" /></span></span>
           </a>
-        </div>
-      </section>
-
-      <section className="section-space">
-        <div className="container-premium">
-          <Reveal>
-            <div className="relative mx-auto max-w-5xl overflow-hidden rounded-[2rem] border border-[#D6AD58]/45 bg-[linear-gradient(120deg,#3B091D_0%,#790D36_54%,#4B0A25_100%)] px-6 py-10 text-center text-white shadow-[0_24px_70px_rgba(64,8,32,0.18)] sm:px-10 sm:py-14">
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(230,197,123,0.24),transparent_55%)]" />
-              <div className="absolute -left-20 top-1/2 h-56 w-56 -translate-y-1/2 rounded-full border border-[#E6C57B]/20" />
-              <div className="absolute -right-20 top-1/2 h-56 w-56 -translate-y-1/2 rounded-full border border-[#E6C57B]/20" />
-              <div className="absolute left-1/2 top-0 h-px w-2/3 -translate-x-1/2 bg-gradient-to-r from-transparent via-[#E6C57B]/70 to-transparent" />
-              <div className="relative mx-auto max-w-3xl">
-                <p className="inline-flex items-center gap-2 rounded-full border border-[#E6C57B]/30 bg-white/[0.07] px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#E6C57B] sm:text-xs">
-                  <Sparkles size={14} /> Ready to Gift
-                </p>
-                <h2 className="mt-4 font-heading text-3xl font-semibold leading-tight sm:text-4xl lg:text-5xl">Make their moment <span className="text-[#E6C57B]">unforgettable.</span></h2>
-                <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-white/80 sm:text-base sm:leading-7">Discover thoughtfully curated gifts that leave a lasting impression, or create a seamless gifting experience for your team, clients, and celebrations with our Bulk Orders team.</p>
-                <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
-                  <Button as={Link} to="/shop" className="w-full !bg-[#E6C57B] !text-[#30201C] hover:!bg-white sm:w-auto">Explore the Collection <ArrowRight size={16} /></Button>
-                  <Button as={Link} to="/bulk-orders" variant="secondary" className="w-full border-[#E6C57B]/50 bg-white/[0.06] text-white hover:bg-white hover:text-ink sm:w-auto">Plan Your Bulk Gifting</Button>
-                </div>
-              </div>
-            </div>
-          </Reveal>
         </div>
       </section>
     </div>

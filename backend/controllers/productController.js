@@ -93,6 +93,24 @@ exports.listProducts = asyncHandler(async (req, res) => {
   if (filter === 'trending') addOr([{ tags: 'trending' }, { isFeatured: true }]);
   if (filter === 'featured') query.isFeatured = true;
   if (collection === 'premium') query.price = { ...(query.price || {}), $gte: Math.max(2000, Number(minPrice || 0)) };
+  const collectionMatchers = {
+    'custom-hampers': /(personaliz|personalised|customi[sz]e|customi[sz]able|hamper)/i,
+    'anime-collectibles': /(anime|katana|cosplay|manga|figurine|action figure)/i,
+    'diecast-vehicles': /(die\s*-?\s*cast|\bdiecast\b|scale model|hot\s*wheels|\bhotwheels\b|miniature (car|bike|vehicle)|toy (car|bike|vehicle)|(model|super)\s*(car|bike|cars|bikes)|\b(cars?|bikes?|vehicles?)\b)/i,
+    'martial-arts': /(silambam|martial art|kalaripayattu|nunchaku|bo staff|training stick)/i,
+    'rc-toys': /(remote control|\brc\s|\btoy\b|\btoys\b)/i,
+  };
+  if (collection && collectionMatchers[collection]) {
+    const rx = collectionMatchers[collection];
+    const cats = await Category.find({ isActive: true, $or: [{ name: rx }, { slug: rx }] }).select('_id').lean();
+    const catIds = cats.map((c) => c._id);
+    const children = catIds.length ? await Category.find({ parent: { $in: catIds }, isActive: true }).distinct('_id') : [];
+    const allCatIds = [...catIds, ...children];
+    addOr([
+      ...(allCatIds.length ? [{ category: { $in: allCatIds } }] : []),
+      { name: rx }, { slug: rx }, { subcategory: rx }, { description: rx }, { shortDescription: rx }, { tags: rx },
+    ]);
+  }
 
   const sortMap = { newest: { createdAt: -1 }, 'price-asc': { price: 1 }, 'price-desc': { price: -1 }, popularity: { ratingCount: -1 }, rating: { ratingAvg: -1 }, featured: { isFeatured: -1, isBestseller: -1 } };
   const pageNum = Math.max(1, Number(page));

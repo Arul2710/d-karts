@@ -51,7 +51,7 @@ export default function CheckoutPage() {
   const [states, setStates] = useState([]);
   const [deliveryError, setDeliveryError] = useState('');
   const [deliveryLoading, setDeliveryLoading] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState('razorpay');
+  const paymentMethod = 'razorpay';
   const [personalizedPopup, setPersonalizedPopup] = useState({ open: false, orderNumber: '' });
   const WHATSAPP_NUMBER = '919876543210';
   const cartSignature = (summary.cart?.items || []).map((item) => `${item._id}:${item.quantity}:${item.product?._id || ''}`).join('|');
@@ -192,13 +192,6 @@ export default function CheckoutPage() {
     };
 
     try {
-      if (paymentMethod === 'upi') {
-        const res = await api.post('/payments/upi/place-order', payload);
-        const orderNumber = res.data?.data?.order?.orderNumber;
-        toast.success('Order placed successfully');
-        afterSuccess(orderNumber);
-        return;
-      }
       if (!window.Razorpay) throw new Error('Razorpay checkout failed to load');
       const createRes = await api.post('/payments/razorpay/create-order', payload);
       const data = createRes.data?.data;
@@ -310,24 +303,15 @@ export default function CheckoutPage() {
                 <h2 className="font-heading text-2xl text-ink">Payment method</h2>
                 <p className="mt-1 text-sm text-muted">Review your details and place the order securely.</p>
 
-                <div className="mt-6 space-y-3">
-                  <div className={`rounded-2xl border p-5 ${paymentMethod==='razorpay' ? 'border-accent bg-accent/5' : 'border-line'}`}>
-                    <label className="flex cursor-pointer items-start gap-3">
-                      <input type="radio" name="payment" checked={paymentMethod === 'razorpay'} onChange={() => setPaymentMethod('razorpay')} className="mt-1 accent-[#D4AF37]" />
+                <div className="mt-6">
+                  <div className="rounded-2xl border border-accent bg-accent/5 p-5">
+                    <div className="flex items-start gap-3">
+                      <div className="mt-0.5 grid h-5 w-5 place-items-center rounded-full border-2 border-accent"><div className="h-2.5 w-2.5 rounded-full bg-accent" /></div>
                       <div>
-                        <p className="font-medium text-ink">Razorpay <span className="ml-2 rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8a6914]">Recommended</span></p>
+                        <p className="font-medium text-ink">Razorpay <span className="ml-2 rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8a6914]">Secure</span></p>
                         <p className="mt-1 text-sm text-muted">Pay securely via UPI, cards, netbanking, wallets using Razorpay.</p>
                       </div>
-                    </label>
-                  </div>
-                  <div className={`rounded-2xl border p-5 ${paymentMethod==='upi' ? 'border-accent bg-accent/5' : 'border-line'}`}>
-                    <label className="flex cursor-pointer items-start gap-3">
-                      <input type="radio" name="payment" checked={paymentMethod === 'upi'} onChange={() => setPaymentMethod('upi')} className="mt-1 accent-[#D4AF37]" />
-                      <div>
-                        <p className="font-medium text-ink">Manual UPI Confirmation</p>
-                        <p className="mt-1 text-sm text-muted">Fallback option: place order with manual UPI confirmation.</p>
-                      </div>
-                    </label>
+                    </div>
                   </div>
                 </div>
 
@@ -347,7 +331,7 @@ export default function CheckoutPage() {
                 </div>
 
                 <Button className="mt-6 w-full py-4 text-base" onClick={placeOrder} disabled={placing || !items.length || !!deliveryError || deliveryLoading}>
-                  {placing ? 'Processing...' : `${paymentMethod === 'razorpay' ? 'Pay with Razorpay' : 'Place Order'} - ${formatINR(totals.total)}`}
+                  {placing ? 'Processing...' : `Pay Now - ${formatINR(totals.total)}`}
                 </Button>
               </div>
             )}
